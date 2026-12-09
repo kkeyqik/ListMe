@@ -17,7 +17,8 @@ import {
   User,
   Shield,
   Search,
-  Home
+  Home,
+  BarChart3
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { hasAdminAccess } from '@/lib/admin-permissions';
@@ -74,6 +75,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
     { label: 'Role Manager', href: '/admin/roles', icon: <Shield size={16} className={styles.icon} />, show: can('super') },
     { label: 'Interest Tracking', href: '/admin/interests', icon: <Heart size={16} className={styles.icon} />, show: can('interests') },
     { label: 'Activity Log', href: '/admin/activity', icon: <FileText size={16} className={styles.icon} />, show: can('super') },
+    { label: 'Analytics', href: '/admin/analytics', icon: <BarChart3 size={16} className={styles.icon} />, show: can('seo') },
     { label: 'SEO Dashboard', href: '/admin/seo', icon: <Search size={16} className={styles.icon} />, show: can('seo') },
     { label: 'Settings', href: '/admin/settings', icon: <Settings size={16} className={styles.icon} />, show: can('super') },
   ].filter(item => item.show);

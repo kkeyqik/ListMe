@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { Send, Loader2 } from 'lucide-react';
 import { useSettings } from '@/context/SettingsContext';
 import { useToast } from '@/components/ui';
+import { openConsentSettings } from '@/lib/analytics/consent';
+import { track } from '@/lib/analytics/client';
 import styles from './Footer.module.css';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -45,6 +47,7 @@ export const Footer: React.FC = () => {
       });
       const data = await res.json();
       if (res.ok && data.success) {
+        track('newsletter_signup', { placement: 'footer' });
         showToast('Subscribed', 'Thank you for subscribing to ListMe market insights!', 'success');
         setEmail('');
       } else {
@@ -203,6 +206,11 @@ export const Footer: React.FC = () => {
                 <Link href="/privacy" className={styles.link}>
                   Privacy Policy
                 </Link>
+              </li>
+              <li>
+                <button type="button" className={`${styles.link} ${styles.linkButton}`} onClick={openConsentSettings}>
+                  Cookie preferences
+                </button>
               </li>
             </ul>
           </div>

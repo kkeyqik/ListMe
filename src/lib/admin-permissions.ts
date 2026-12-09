@@ -71,6 +71,7 @@ export function requiredAccessForAdminPath(pathname: string): AdminAccess | null
     case 'interests':
       return 'interests';
     case 'seo':
+    case 'analytics':
       return 'seo';
     default:
       // roles, activity, settings and anything new

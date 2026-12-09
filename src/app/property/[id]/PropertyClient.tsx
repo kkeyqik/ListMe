@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { recordListingView, track } from '@/lib/analytics/client';
 import {
   Building,
   MapPin,
@@ -408,6 +409,15 @@ export default function PropertyClient({ listingId, initialListing, breadcrumbs 
     checkInterestStatus();
   }, [listingId, user]);
 
+  // Count the view for the owner's stats (once per page load; the server skips
+  // owners, admins, bots and repeat views) and record it for analytics.
+  const viewRecordedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!initialListing || viewRecordedFor.current === initialListing.id) return;
+    viewRecordedFor.current = initialListing.id;
+    if (initialListing.status === 'ACTIVE') recordListingView(initialListing.id);
+  }, [initialListing]);
+
   // Save to recent views on mount
   useEffect(() => {
     if (!initialListing) return;
@@ -438,13 +448,16 @@ export default function PropertyClient({ listingId, initialListing, breadcrumbs 
   }, [initialListing]);
 
   const handleExpressInterest = async () => {
+    track('enquiry_click', { listingId, signed_in: Boolean(user) });
     if (!user) {
+      track('enquiry_login_prompt', { listingId });
       showToast('Login Required', 'You must log in to express interest', 'warning');
       router.push(`/login?redirect=/property/${listingId}`);
       return;
     }
 
     if (!profile?.phoneVerified) {
+      track('enquiry_phone_verify_prompt', { listingId });
       setVerificationModalOpen(true);
       return;
     }
@@ -459,6 +472,7 @@ export default function PropertyClient({ listingId, initialListing, breadcrumbs 
 
       const data = await res.json();
       if (res.ok) {
+        track('enquiry_submit', { listingId, listing_for: listing?.listingFor, property_type: listing?.propertyType, city: listing?.city });
         showToast('Success', 'Interest expressed! You can now contact the owner.', 'success');
         setHasExpressedInterest(true);
 
@@ -475,9 +489,11 @@ export default function PropertyClient({ listingId, initialListing, breadcrumbs 
           }
         }
       } else {
+        track('enquiry_error', { listingId, status: res.status });
         showToast('Error', data.message || 'Action failed', 'error');
       }
     } catch (err) {
+      track('enquiry_error', { listingId, status: 0 });
       console.error('Interest submit error:', err);
       showToast('Error', 'Something went wrong', 'error');
     } finally {
@@ -534,7 +550,10 @@ export default function PropertyClient({ listingId, initialListing, breadcrumbs 
                   role="tab"
                   aria-selected={activeMediaTab === 'video'}
                   className={`${styles.mediaTab} ${activeMediaTab === 'video' ? styles.mediaTabActive : ''}`}
-                  onClick={() => setActiveMediaTab('video')}
+                  onClick={() => {
+                    setActiveMediaTab('video');
+                    track('listing_video_play', { listingId });
+                  }}
                 >
                   <Video size={16} />
                   <span>Video Tour</span>
@@ -891,7 +910,11 @@ export default function PropertyClient({ listingId, initialListing, breadcrumbs 
                       <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--color-success)', marginBottom: '4px' }}>
                         CONNECTION ACTIVE
                       </div>
-                      <a href={`tel:${ownerContact?.phone || listing.owner?.phone}`} className={styles.contactLink}>
+                      <a
+                        href={`tel:${ownerContact?.phone || listing.owner?.phone}`}
+                        className={styles.contactLink}
+                        onClick={() => track('contact_call_click', { listingId })}
+                      >
                         <Phone size={14} /> {ownerContact?.phone || listing.owner?.phone}
                       </a>
                       {/* Phone sign-ups have no real email (the API sends null), and the server-rendered owner only has placeholders. */}

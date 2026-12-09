@@ -2,6 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { track } from '@/lib/analytics/client';
 
 /**
  * Saved (shortlisted) listings, shared by every heart button on the site.
@@ -113,6 +114,7 @@ export function SavedListingsProvider({ children }: { children: React.ReactNode 
         });
 
       apply(next);
+      track(next ? 'shortlist_add' : 'shortlist_remove', { listingId, signed_in: Boolean(userId) });
       if (!userId) return next;
 
       try {

@@ -392,3 +392,31 @@ model PasswordResetToken {
 }
 
 
+
+/// First-party product analytics (page views, searches, funnels, web vitals).
+/// Created by prisma/sql/analytics-events.sql. Rows carry no IP address, no
+/// phone or email; anonId/sessionId are random ids set only after the visitor
+/// accepts analytics. listing_view rows (owner stats) carry no visitor id.
+model AnalyticsEvent {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String   @db.VarChar(40)
+  anonId      String?  @map("anon_id") @db.VarChar(40)
+  sessionId   String?  @map("session_id") @db.VarChar(40)
+  userId      String?  @map("user_id") @db.Uuid
+  listingId   String?  @map("listing_id") @db.Uuid
+  path        String?  @db.VarChar(300)
+  referrer    String?  @db.VarChar(120)
+  utmSource   String?  @map("utm_source") @db.VarChar(100)
+  utmMedium   String?  @map("utm_medium") @db.VarChar(100)
+  utmCampaign String?  @map("utm_campaign") @db.VarChar(100)
+  device      String?  @db.VarChar(10)
+  country     String?  @db.VarChar(2)
+  region      String?  @db.VarChar(60)
+  props       Json?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([createdAt])
+  @@index([name, createdAt])
+  @@index([listingId, name, createdAt])
+  @@map("analytics_events")
+}
