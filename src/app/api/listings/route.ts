@@ -326,6 +326,8 @@ export async function GET(request: NextRequest) {
 
     // Log the search activity if filters are used
     // Owner/admin dashboards and background fetches are not searches.
+    // Filled in once the count query below has run (the after() callback runs later).
+    let searchResultCount: number | null = null;
     const hasFilters = !!(type || propertyType || propertyTypes || city || locality || pinCode || minPrice || maxPrice || bhk || furnishing || query || possessionParam);
     if (hasFilters && !ownerOnly && !adminOnly && !source) {
       // Log after the response is sent so search results aren't delayed.
@@ -354,6 +356,7 @@ export async function GET(request: NextRequest) {
             furnishing,
             possession: possessionParam,
             query,
+            resultCount: searchResultCount,
           },
         });
       });
@@ -398,6 +401,7 @@ export async function GET(request: NextRequest) {
       }),
       prisma.listing.count({ where }),
     ]);
+    searchResultCount = total;
 
     return NextResponse.json({
       listings,

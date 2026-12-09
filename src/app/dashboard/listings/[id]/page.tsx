@@ -21,6 +21,7 @@ import {
 import { useToast, Button, Card, Badge } from '@/components/ui';
 import styles from '@/app/dashboard/dashboard.module.css';
 import { isSyntheticEmail } from '@/lib/ids';
+import { ListingPerformance } from '@/components/analytics/ListingPerformance';
 import { ownerStatusLabel, ownerStatusVariant, PROCESSING_PROMISE } from '@/lib/listing-status';
 
 interface ListingDetailProps {
@@ -233,6 +234,8 @@ export default function OwnerListingDetail({ params }: ListingDetailProps) {
           </div>
         </div>
       </div>
+
+      {listing.status === 'ACTIVE' && <ListingPerformance listingId={listingId} />}
 
       {/* Main Grid */}
       <div className={styles.dashboardGrid}>

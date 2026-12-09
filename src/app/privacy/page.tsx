@@ -10,7 +10,7 @@ export default function Privacy() {
       <Header />
       <main className={`${styles.container} container`} style={{ flex: 1 }}>
         <h1 className={styles.title}>Privacy Policy</h1>
-        <span className={styles.lastUpdated}>Last updated: July 2026</span>
+        <span className={styles.lastUpdated}>Last updated: December 2026</span>
 
         <div className={styles.content}>
           <p>
@@ -60,6 +60,42 @@ export default function Privacy() {
             location&quot; in search. Your browser may then send the approximate coordinates to BigDataCloud, a
             reverse-geocoding service, to work out your city. The coordinates are not sent to or stored on
             ListMe&apos;s servers; only the detected city name is kept in your browser.
+          </p>
+
+          <h2 id="analytics" className={styles.heading2}>4. Analytics, Cookies and Your Choice</h2>
+          <p>
+            When you first visit, we ask whether you allow analytics. You can change your answer at any time from
+            &quot;Cookie preferences&quot; at the bottom of every page; withdrawing is as easy as agreeing.
+          </p>
+          <ul className={styles.list}>
+            <li>
+              <strong>Always on (needed to run the service):</strong> error reports (what broke and on which page, without
+              the page&apos;s query string), a count of views for each listing so owners can see how their listing is doing
+              (no visitor identifier and no IP address is stored with it), and Vercel Web Analytics and Speed Insights,
+              which use no cookies and give us only totals and page-speed figures.
+            </li>
+            <li>
+              <strong>Only if you accept analytics:</strong> a random visitor identifier kept in your browser, the pages you
+              open, the searches and filters you use, saves, enquiry and listing-form steps, page-speed measurements, and
+              which link or campaign (UTM tags) brought you to ListMe. If a Google Analytics ID is configured, Google
+              Analytics is loaded too. We store your approximate city and device type, never your IP address.
+            </li>
+            <li>
+              <strong>What we use it for:</strong> fixing problems, improving search and the listing form, and showing
+              owners how their listings perform. We do not sell analytics data or use it for advertising profiles.
+            </li>
+            <li>
+              <strong>How long:</strong> detailed analytics events are kept for up to 13 months, then deleted or
+              reduced to totals.
+            </li>
+            <li>
+              <strong>Your rights:</strong> under the Digital Personal Data Protection Act, 2023 you can ask us to access,
+              correct or erase your data, or withdraw consent, by writing to the contact address on our Contact page.
+            </li>
+          </ul>
+          <p>
+            We also use your browser&apos;s storage (not advertising cookies) to remember your saved properties, recently
+            viewed listings and your analytics choice.
           </p>
         </div>
       </main>

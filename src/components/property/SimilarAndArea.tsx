@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { MapPin, Bed, Square, Building } from 'lucide-react';
+import { track } from '@/lib/analytics/client';
 import styles from './PropertyExtras.module.css';
 
 const LeafletMap = dynamic(() => import('@/components/map/LeafletMap').then((m) => m.LeafletMap), {
@@ -98,7 +99,11 @@ export function SimilarListings({ listings }: { listings: SimilarListing[] }) {
           const area = l.carpetArea || l.plotArea;
           return (
             <li key={l.id}>
-              <Link href={`/property/${l.id}`} className={styles.similarCard}>
+              <Link
+                href={`/property/${l.id}`}
+                className={styles.similarCard}
+                onClick={() => track('listing_similar_click', { listingId: l.id })}
+              >
                 <div className={styles.similarImage}>
                   {l.imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
