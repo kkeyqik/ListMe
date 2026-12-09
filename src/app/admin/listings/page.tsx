@@ -26,6 +26,7 @@ import { useToast, Button, Input, Card, Badge, Modal } from '@/components/ui';
 import styles from '../admin.module.css';
 import { downloadCSV } from '@/lib/export-utils';
 import { recordAdminExport } from '@/lib/admin-export-audit';
+import { QUALITY_FLAG_LABELS } from '@/lib/listing-quality-labels';
 
 const STATUS_VALUES = ['ACTIVE', 'PENDING_REVIEW', 'REJECTED', 'DEACTIVATED', 'EXPIRED', 'DRAFT'];
 const SORT_FROM_PARAM: Record<string, 'LATEST' | 'OLDEST' | 'PRICE_ASC' | 'PRICE_DESC'> = {
@@ -1082,6 +1083,27 @@ function AdminListingsContent() {
                           <FileText size={11} />
                           <span>ID: {shortId}</span>
                         </div>
+
+                        {/* Automatic checks: duplicates, photos, price, RERA, reports */}
+                        {((listing.qualityFlags?.length ?? 0) > 0 || listing.owner?.accountType && listing.owner.accountType !== 'OWNER') && (
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '4px' }}>
+                            {listing.owner?.accountType && listing.owner.accountType !== 'OWNER' && (
+                              <span style={{ fontSize: '10px', fontWeight: 700, padding: '1px 6px', borderRadius: '999px', background: '#eef2ff', color: '#3730a3', border: '1px solid #c7d2fe' }}>
+                                {listing.owner.accountType === 'AGENT' ? 'Agent' : 'Builder'}
+                                {listing.owner.reraStatus === 'VERIFIED' ? ' · RERA ok' : ' · RERA unchecked'}
+                              </span>
+                            )}
+                            {(listing.qualityFlags || []).map((flag: string) => (
+                              <span
+                                key={flag}
+                                title={QUALITY_FLAG_LABELS[flag] || flag}
+                                style={{ fontSize: '10px', fontWeight: 700, padding: '1px 6px', borderRadius: '999px', background: '#fff4e5', color: '#92400e', border: '1px solid #fde68a' }}
+                              >
+                                {QUALITY_FLAG_LABELS[flag] || flag}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
 
                       {/* Owner and Date Row - sits on same horizontal line as action buttons */}

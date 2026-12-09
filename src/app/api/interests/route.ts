@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse, after } from 'next/server';
+import { notifyUser } from '@/lib/notify';
 import { getAuthenticatedUserId } from '@/lib/server-auth';
 import { prisma } from '@/lib/prisma';
 import { InterestStatus } from '@prisma/client';
@@ -288,18 +289,14 @@ export async function POST(request: NextRequest) {
     // must not report an error (the seeker would retry and hit "already expressed").
     const createdId = newInterest.id;
     after(async () => {
-      try {
-        await prisma.notification.create({
-          data: {
-            userId: listing.ownerId,
-            title: 'New Interest in Your Property',
-            message: `${profile.name || 'A user'} expressed interest in your property "${listing.title}". View details to connect!`,
-            link: `/dashboard/interests`,
-          },
-        });
-      } catch (notifyErr) {
-        console.error('[interests] owner notification failed:', notifyErr);
-      }
+      // In-app + push to the owner's devices + email (when the owner has a real address).
+      await notifyUser(listing.ownerId, {
+        title: 'New enquiry on your property',
+        message: `${profile.name || 'Someone'} is interested in "${listing.title}". Open ListMe to see their number and call them back.`,
+        link: '/dashboard/interests',
+        email: true,
+        emailSubject: `New enquiry: ${listing.title}`.slice(0, 150),
+      });
 
       await logUserActivity({
         userId: userId,

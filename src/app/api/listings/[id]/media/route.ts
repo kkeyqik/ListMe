@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import { getAuthenticatedUserId } from '@/lib/server-auth';
 import { prisma } from '@/lib/prisma';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -13,6 +13,7 @@ import {
 import { DocType } from '@prisma/client';
 import { hasAdminAccess } from '@/lib/admin-permissions';
 import { hasVerifiedMfaCookie } from '@/lib/admin-mfa';
+import { checkListingPhotos, refreshListingFlags } from '@/lib/listing-quality';
 
 interface ImagePayload {
   imageUrl: string;
@@ -312,6 +313,15 @@ export async function POST(
         .map((url) => ownStoragePath(url, LISTING_VIDEOS_BUCKET, id, 'videos'))
         .filter((p): p is string => p !== null);
       await removeStorageObjects(LISTING_VIDEOS_BUCKET, paths);
+    }
+
+    // Photo checks (duplicates across owners, repeats) run after the response.
+    if (createdImages.length) {
+      const toCheck = createdImages.map((img) => ({ id: img.id, imageUrl: img.imageUrl }));
+      after(async () => {
+        await checkListingPhotos(id, toCheck);
+        await refreshListingFlags(id);
+      });
     }
 
     return NextResponse.json({
