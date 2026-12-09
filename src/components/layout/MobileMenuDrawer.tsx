@@ -69,7 +69,7 @@ const SUB_OPTIONS: SubOptionsType = {
     {
       title: 'Property posting options',
       items: [
-        { label: 'Post Property', icon: <Plus size={18} color="white" strokeWidth={2.5} />, bg: '#0078db', iconBg: '#0078db', href: '/post-property' },
+        { label: 'Post Property', icon: <Plus size={18} color="white" strokeWidth={2.5} />, bg: '#0A1128', iconBg: '#0A1128', href: '/post-property' },
         { label: 'Post via WhatsApp', icon: <MessageCircle size={18} color="white" />, bg: '#25d366', iconBg: '#25d366', action: 'whatsapp' }
       ]
     }
@@ -303,7 +303,7 @@ export const MobileMenuDrawer: React.FC = () => {
                       onError={() => setAvatarError(true)}
                     />
                   ) : (
-                    <User size={22} color={user ? '#0078db' : '#64748b'} />
+                    <User size={22} color={user ? '#0A1128' : '#64748b'} />
                   )}
                 </div>
                 <div className={styles.loginTextWrap}>

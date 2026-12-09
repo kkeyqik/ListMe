@@ -47,7 +47,7 @@
 
   /* Blue Hero Canvas */
   .mobileHeroCanvas {
-    background: linear-gradient(180deg, #0d599c 0%, #137fd9 100%);
+    background: linear-gradient(180deg, #0A1128 0%, #1c2b4a 100%);
     padding-top: calc(4.25rem + env(safe-area-inset-top, 0px));
     padding-left: 1rem;
     padding-right: 1rem;
@@ -227,7 +227,7 @@
   }
 
   .mobileCategoryTab:focus-visible {
-    outline: 2px solid #0078db;
+    outline: 2px solid var(--color-navy);
     outline-offset: 2px;
     border-radius: 4px;
   }
@@ -244,7 +244,7 @@
     left: 0;
     right: 0;
     height: 3px;
-    background-color: #0078db;
+    background-color: var(--color-navy);
     border-radius: 2px 2px 0 0;
   }
 
@@ -280,14 +280,14 @@
   }
 
   .mobilePill:focus-visible {
-    outline: 2px solid #0078db;
+    outline: 2px solid var(--color-navy);
     outline-offset: 2px;
   }
 
   .mobilePillActive {
-    border-color: #0078db !important;
-    background: #e9f3fc !important;
-    color: #0078db !important;
+    border-color: var(--color-navy) !important;
+    background: #eef2ef !important;
+    color: var(--color-navy) !important;
     font-weight: 600 !important;
   }
 
@@ -343,7 +343,7 @@
   }
 
   .mobileContactInput:focus {
-    border-color: #0078db;
+    border-color: var(--color-navy);
     box-shadow: 0 0 0 3px rgba(0, 120, 219, 0.15);
   }
 
@@ -357,7 +357,7 @@
     width: 100%;
     height: 52px;
     border-radius: 6px;
-    background: #0078db;
+    background: var(--color-navy);
     color: #ffffff;
     font-family: var(--font-heading);
     font-size: 1rem;
@@ -412,7 +412,7 @@
     width: 100%;
     height: 52px;
     border-radius: 6px;
-    background: #0078db;
+    background: var(--color-navy);
     color: #ffffff;
     font-family: var(--font-heading);
     font-size: 1rem;
@@ -772,7 +772,7 @@
   }
 
   .mobileStepNum {
-    color: #0078db;
+    color: var(--color-navy);
     font-weight: 800;
   }
 
@@ -1471,7 +1471,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(13, 89, 156, 0.22) 0%, rgba(0, 0, 0, 0.12) 100%);
+    background: linear-gradient(180deg, rgba(10, 17, 40, 0.22) 0%, rgba(0, 0, 0, 0.12) 100%);
     pointer-events: none;
   }
 
@@ -1727,7 +1727,7 @@
     font-family: var(--font-body);
     font-size: 0.8125rem;
     font-weight: 600;
-    color: #0078db;
+    color: var(--color-navy);
     cursor: pointer;
     text-align: left;
     display: inline-block;
@@ -1828,7 +1828,7 @@
   }
 
   .mobileRecentTabBtnActive {
-    color: #0078db !important;
+    color: var(--color-navy) !important;
     font-weight: 700;
   }
 
@@ -1836,7 +1836,7 @@
     position: absolute;
     bottom: -1px;
     height: 3px;
-    background-color: #0078db;
+    background-color: var(--color-navy);
     border-radius: 2px 2px 0 0;
     transition: left 0.22s cubic-bezier(0.16, 1, 0.3, 1), width 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   }
@@ -1872,9 +1872,9 @@
   }
 
   .mobileCityPillActive {
-    background: #e9f3fc !important;
-    border-color: #0078db !important;
-    color: #0078db !important;
+    background: #eef2ef !important;
+    border-color: var(--color-navy) !important;
+    color: var(--color-navy) !important;
     font-weight: 600;
   }
 
