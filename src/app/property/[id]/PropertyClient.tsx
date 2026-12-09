@@ -53,6 +53,8 @@ import { Header, Footer } from '@/components/layout';
 import { useToast, Card, Button, Badge } from '@/components/ui';
 import { PhoneVerificationModal } from '@/components/auth/PhoneVerificationModal';
 import { SaveButton } from '@/components/ui/SaveButton';
+import { ShareButton } from '@/components/property/ShareButton';
+import { SimilarAndArea } from '@/components/property/SimilarAndArea';
 import styles from '../property.module.css';
 
 interface PropertyClientProps {
@@ -704,9 +706,18 @@ export default function PropertyClient({ listingId, initialListing, breadcrumbs 
             )}
 
             <div className={styles.titleBlock}>
-              <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                <Badge variant="secondary">{listing.listingFor}</Badge>
-                <Badge variant="neutral">{listing.propertyType.replace('_', ' ')}</Badge>
+              <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                  <Badge variant="secondary">{listing.listingFor}</Badge>
+                  <Badge variant="neutral">{listing.propertyType.replace('_', ' ')}</Badge>
+                </div>
+                {listing.status === 'ACTIVE' && (
+                  <ShareButton
+                    url={`/property/${listing.id}`}
+                    title={listing.title}
+                    text={`${listing.title} in ${listing.locality}, ${listing.city} for ${formatPrice(listing.askingPrice)} on ListMe (zero brokerage)`}
+                  />
+                )}
               </div>
               <h1 className={styles.title}>{listing.title}</h1>
               <div className={styles.cardLocation}>
@@ -851,6 +862,13 @@ export default function PropertyClient({ listingId, initialListing, breadcrumbs 
                 </div>
               </div>
             )}
+
+            <SimilarAndArea
+              listingId={listing.id}
+              locality={listing.locality}
+              city={listing.city}
+              isLive={listing.status === 'ACTIVE'}
+            />
           </div>
 
           <div className={styles.rightCol}>
