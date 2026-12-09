@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Search, Building, Building2, ShieldCheck, Heart, Check, Tag, ArrowUp, MapPin, MessageSquare, Calendar, Home as HomeIcon, CheckCircle, Users, CircleDollarSign, Star, ChevronLeft, ChevronRight, ChevronDown, Navigation, Mic, ArrowLeft } from 'lucide-react';
@@ -23,13 +22,6 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
 }
-
-const avatars = [
-  'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&h=100&q=80',
-  'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100&q=80',
-  'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=100&h=100&q=80',
-  'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&h=100&q=80',
-];
 
 const staticHandpickedProperties = [
   {
@@ -1050,19 +1042,6 @@ export default function Home() {
                   </div>
                 </div>
 
-                {/* Circular Glass Trust Card */}
-                <div className={`${styles.circularTrustCard} hero-left-animate`}>
-                  <div className={styles.trustThumbnails}>
-                    <Image src={avatars[0]} alt="User Avatar 1" width={32} height={32} className={styles.trustThumb} />
-                    <Image src={avatars[1]} alt="User Avatar 2" width={32} height={32} className={styles.trustThumb} />
-                    <Image src={avatars[2]} alt="User Avatar 3" width={32} height={32} className={styles.trustThumb} />
-                  </div>
-                  <div className={styles.trustRating}>
-                    <span>4.9</span>
-                    <Star size={18} fill="#F59E0B" stroke="#F59E0B" className={styles.trustStar} />
-                  </div>
-                  <span className={styles.trustUsers}>from 3,200+ users</span>
-                </div>
               </div>
 
               {/* Right Column: Floating glassmorphic badges overlaid on background villa */}

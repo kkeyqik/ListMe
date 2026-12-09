@@ -152,7 +152,7 @@ const MOBILE_USER_TESTIMONIALS = [
 
 const FAQS = [
   {
-    question: "Is listing my property really free on ListMe.com?",
+    question: "Is listing my property really free on ListMe?",
     answer: "Yes, posting your property is 100% free. There are no registration charges, listing fees, or subscription costs. You can upload photos, add listing parameters, and get direct leads without paying a rupee."
   },
   {
@@ -1374,7 +1374,7 @@ export default function PostPropertyPage() {
               {/* Left Side Info */}
               <div className={styles.heroLeft}>
                 <h1 className={styles.headline}>
-                  Sell or Rent Property online faster with <span className={styles.headlineHighlight}>ListMe.com</span>
+                  Sell or Rent Property online faster with <span className={styles.headlineHighlight}>ListMe</span>
                 </h1>
                 
                 <div className={styles.checklist}>
@@ -2351,7 +2351,8 @@ export default function PostPropertyPage() {
                     key={index} 
                     className={`${styles.faqItem} ${isOpen ? styles.faqItemActive : ''}`}
                   >
-                    <button 
+                    <button
+                      type="button"
                       className={styles.faqHeader}
                       onClick={() => toggleFaq(index)}
                       aria-expanded={isOpen}

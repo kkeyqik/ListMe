@@ -223,7 +223,7 @@ export default function MyListings() {
         </div>
       ) : (
         <div className={styles.tableContainer}>
-          <table className={styles.table}>
+          <table className={`${styles.table} ${styles.cardTable}`}>
             <thead>
               <tr>
                 <th className={styles.th}>Property Details</th>
@@ -270,8 +270,8 @@ export default function MyListings() {
                       </div>
                     )}
                   </td>
-                  <td className={styles.td} style={{ textAlign: 'right' }}>
-                    <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                  <td className={`${styles.td} ${styles.actionsCell}`}>
+                    <div className={styles.actionsRow}>
                       <Button href={`/dashboard/listings/${listing.id}`} variant="ghost" size="sm" leftIcon={<Eye size={14} />}>
                         View
                       </Button>

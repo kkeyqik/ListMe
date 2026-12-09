@@ -19,6 +19,8 @@ export interface DbProfile {
   roleMetadata?: { permissions?: Record<string, boolean> };
   /** Admin has an authenticator app set up (the secret itself never reaches the browser). */
   mfaEnabled?: boolean;
+  /** True while this is the temporary profile built from the auth session, before the database profile loads. */
+  isFallback?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -74,6 +76,7 @@ function createFallbackProfile(user: User): DbProfile {
     address: null,
     role: isAdmin ? (userRole as 'ADMIN' | 'SUPER_ADMIN') : 'USER',
     status: 'ACTIVE',
+    isFallback: true,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };

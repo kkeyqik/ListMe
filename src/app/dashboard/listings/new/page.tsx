@@ -879,8 +879,14 @@ export default function NewListing() {
       }
     }
     if (step === 2) {
-      if (!formData.city || !formData.locality || !formData.pinCode || !formData.fullAddress) {
-        showToast('Required', 'Please fill in all location details', 'warning');
+      const missing = [
+        !formData.city && 'city',
+        !formData.locality && 'locality',
+        !formData.pinCode && 'PIN code',
+        !formData.fullAddress?.trim() && 'full address',
+      ].filter(Boolean);
+      if (missing.length > 0) {
+        showToast('Required', `Please fill in the ${missing.join(', ')}`, 'warning');
         return;
       }
       const cleanPin = (formData.pinCode || '').replace(/\D/g, '');
@@ -896,9 +902,14 @@ export default function NewListing() {
       }
     }
     setStep((prev) => prev + 1);
+    // Start each step at the top instead of where the previous one ended.
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const prevStep = () => setStep((prev) => prev - 1);
+  const prevStep = () => {
+    setStep((prev) => prev - 1);
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   // Grouped Amenities display helper
   const categories = Array.from(new Set(amenities.map((a) => a.category)));
@@ -908,7 +919,7 @@ export default function NewListing() {
       {/* Header */}
       <div className={styles.header}>
         <h1 className={styles.title}>Post a New Property</h1>
-        <p className={styles.subtitle}>Complete the steps to list your property. It will go live after admin approval.</p>
+        <p className={styles.subtitle}>Complete the steps to list your property. It usually goes live within 24 hours.</p>
       </div>
 
       {/* Steps Progress Indicator */}
@@ -932,7 +943,7 @@ export default function NewListing() {
         {step === 1 && (
           /* STEP 1: Basic Info */
           <div className={styles.stepContainer}>
-            {!authLoading && profile && !isPhoneVerified && (
+            {!authLoading && profile && !profile.isFallback && !isPhoneVerified && (
               <div className={styles.warningBanner}>
                 <ShieldAlert size={24} className={styles.warningIcon} />
                 <div className={styles.warningContent}>
@@ -1087,7 +1098,7 @@ export default function NewListing() {
 
             <div className={styles.formGrid}>
               <Input
-                label="Pin Code"
+                label="Pin Code *"
                 name="pinCode"
                 value={formData.pinCode}
                 onChange={(e) => setFormData((prev: any) => ({ ...prev, pinCode: e.target.value.replace(/\D/g, '').slice(0, 6) }))}
@@ -1108,7 +1119,7 @@ export default function NewListing() {
             </div>
 
             <div className={styles.formGroup}>
-              <label className={styles.label}>Full Address (Private — visible only to ListMe admins; seekers see just the locality and city)</label>
+              <label className={styles.label}>Full Address * (Private — visible only to ListMe admins; seekers see just the locality and city)</label>
               <textarea
                 name="fullAddress"
                 value={formData.fullAddress}
@@ -1675,7 +1686,7 @@ export default function NewListing() {
                     </div>
                   )}
                   <span style={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)', marginTop: '4px', display: 'block' }}>
-                    Upload a video tour recorded on your phone or camera to attract 3x more buyer inquiries.
+                    Upload a video tour recorded on your phone or camera so buyers can see the property before they call.
                   </span>
                 </>
               ) : (
@@ -1790,7 +1801,7 @@ export default function NewListing() {
           )}
 
           {step < 5 ? (
-            <Button type="button" variant="primary" onClick={nextStep} rightIcon={<ArrowRight size={16} />} style={{ marginLeft: 'auto' }}>
+            <Button type="button" variant="primary" onClick={nextStep} rightIcon={<ArrowRight size={16} />} style={{ marginLeft: 'auto', whiteSpace: 'nowrap' }}>
               Next Step
             </Button>
           ) : (

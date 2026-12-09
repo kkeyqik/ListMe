@@ -347,8 +347,14 @@
 
 .warningActions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.75rem;
   align-items: center;
+}
+
+.warningActions > * {
+  white-space: nowrap;
+  min-height: 44px;
 }
 
 .verifyLink {

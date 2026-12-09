@@ -433,3 +433,55 @@
   font-size: 0.875rem;
   font-weight: 600;
 }
+
+/* My Properties: table on desktop, stacked cards on phones and tablets */
+.actionsCell {
+  text-align: right;
+}
+
+.actionsRow {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 1023px) {
+  .cardTable thead {
+    display: none;
+  }
+
+  .cardTable,
+  .cardTable tbody,
+  .cardTable .tr,
+  .cardTable .td {
+    display: block;
+    width: 100%;
+  }
+
+  .cardTable .tr {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .cardTable .tr:last-child {
+    border-bottom: none;
+  }
+
+  .cardTable .td {
+    border-bottom: none;
+    padding: 0.375rem 1rem;
+  }
+
+  .cardTable .tr:hover .td {
+    background-color: transparent;
+  }
+
+  .cardTable .actionsCell {
+    text-align: left;
+  }
+
+  .cardTable .actionsRow {
+    justify-content: flex-start;
+  }
+}
