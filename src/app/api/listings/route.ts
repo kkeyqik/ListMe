@@ -9,6 +9,8 @@ import { hasAdminAccess } from '@/lib/admin-permissions';
 import { listingCityWhere } from '@/lib/city-aliases';
 import { validateListingInput, toListingEnum, cleanKeyHighlights } from '@/lib/listing-input';
 import { hasVerifiedMfaCookie, mfaRequiredResponse } from '@/lib/admin-mfa';
+import { postedByToAccountTypes } from '@/lib/account-type';
+import { refreshListingFlags } from '@/lib/listing-quality';
 import { approxPoint, isValidIndiaPoint } from '@/lib/approx-location';
 
 // Map view returns pins for many results at once (approximate coordinates only).
@@ -183,10 +185,10 @@ export async function GET(request: NextRequest) {
       where.possession = possessionFilter;
     }
 
-    // Posted by: every ListMe listing is posted directly by its owner, so
-    // dealer/builder filters honestly return nothing rather than everything.
-    if (postedBy && postedBy !== 'owner' && postedBy !== 'any') {
-      where.id = { in: [] };
+    // Posted by: owner / agent (dealer) / builder account types
+    const postedByTypes = postedByToAccountTypes(postedBy);
+    if (postedByTypes) {
+      where.AND = [...(where.AND || []), { owner: { accountType: { in: postedByTypes } } }];
     }
 
     // Area range (sq ft): matches carpet area, or plot area for land
@@ -446,13 +448,18 @@ export async function GET(request: NextRequest) {
         // Internal fields (owner id, moderation notes) are not public either.
         omit: ownerOnly || adminOnly
           ? undefined
-          : { fullAddress: true, latitude: true, longitude: true, ownerId: true, rejectionReason: true },
+          : { fullAddress: true, latitude: true, longitude: true, ownerId: true, rejectionReason: true, qualityFlags: true },
         include: {
           images: {
             orderBy: { displayOrder: 'asc' },
             take: adminOnly ? 20 : 1, // Full image count for admin cards, primary for public
           },
-          ...(adminOnly ? { owner: { select: { id: true, name: true, email: true, phone: true } } } : {}),
+          ...(adminOnly
+            ? { owner: { select: { id: true, name: true, email: true, phone: true, accountType: true, reraStatus: true, reraNumber: true } } }
+            : ownerOnly
+              ? {}
+              : { owner: { select: { accountType: true } } }),
+          ...(adminOnly ? { _count: { select: { reports: { where: { status: 'OPEN' } } } } } : {}),
         },
       }),
       prisma.listing.count({ where }),
@@ -625,12 +632,13 @@ export async function POST(request: NextRequest) {
     // The listing exists now; a failed notification or log must not turn this into a 500
     // (the client would retry and create a duplicate listing).
     after(async () => {
+      await refreshListingFlags(newListing.id);
       try {
         await prisma.notification.create({
           data: {
             userId: userId,
             title: 'Listing Submitted Successfully',
-            message: `Your property listing "${newListing.title}" has been submitted for review. An admin will verify it shortly.`,
+            message: `Your property listing "${newListing.title}" is processing and will be live within 24 hours.`,
             link: `/dashboard/listings/${newListing.id}`,
           }
         });

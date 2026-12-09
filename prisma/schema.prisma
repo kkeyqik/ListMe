@@ -8,25 +8,34 @@ datasource db {
 }
 
 model Profile {
-  id            String             @id @db.Uuid
-  name          String
-  email         String?            @unique
-  phone         String?            @unique
-  phoneVerified Boolean            @default(false) @map("phone_verified")
-  avatarUrl     String?            @map("avatar_url")
-  city          String?
-  address       String?
-  roleMetadata  Json?              @map("role_metadata")
-  role          Role               @default(USER)
-  status        UserStatus         @default(ACTIVE)
-  createdAt     DateTime           @default(now()) @map("created_at")
-  updatedAt     DateTime           @updatedAt @map("updated_at")
-  adminLogs     AdminActivityLog[]
-  interests     Interest[]
-  listings      Listing[]
-  notifications Notification[]
-  savedSearches SavedSearch[]
-  shortlists    Shortlist[]
+  id                String             @id @db.Uuid
+  name              String
+  email             String?            @unique
+  phone             String?            @unique
+  phoneVerified     Boolean            @default(false) @map("phone_verified")
+  avatarUrl         String?            @map("avatar_url")
+  city              String?
+  address           String?
+  roleMetadata      Json?              @map("role_metadata")
+  role              Role               @default(USER)
+  accountType       AccountType        @default(OWNER) @map("account_type")
+  companyName       String?            @map("company_name")
+  reraNumber        String?            @map("rera_number")
+  reraState         String?            @map("rera_state")
+  reraStatus        ReraStatus         @default(NOT_REQUIRED) @map("rera_status")
+  reraNote          String?            @map("rera_note")
+  reraReviewedAt    DateTime?          @map("rera_reviewed_at")
+  status            UserStatus         @default(ACTIVE)
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+  adminLogs         AdminActivityLog[]
+  interests         Interest[]
+  listings          Listing[]
+  notifications     Notification[]
+  savedSearches     SavedSearch[]
+  shortlists        Shortlist[]
+  reports           ListingReport[]
+  pushSubscriptions PushSubscription[]
 
   @@map("profiles")
 }
@@ -77,6 +86,7 @@ model Listing {
   viewCount          Int               @default(0) @map("view_count")
   isFeatured         Boolean           @default(false) @map("is_featured")
   expiresAt          DateTime?         @map("expires_at")
+  qualityFlags       String[]          @default([]) @map("quality_flags")
   createdAt          DateTime          @default(now()) @map("created_at")
   updatedAt          DateTime          @updatedAt @map("updated_at")
   furnishingItems    FurnishingItem[]
@@ -87,6 +97,7 @@ model Listing {
   videos             ListingVideo[]
   owner              Profile           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   shortlists         Shortlist[]
+  reports            ListingReport[]
 
   @@map("listings")
 }
@@ -98,9 +109,11 @@ model ListingImage {
   imageType    String   @default("photo") @map("image_type")
   displayOrder Int      @default(0) @map("display_order")
   isPrimary    Boolean  @default(false) @map("is_primary")
+  contentHash  String?  @map("content_hash")
   createdAt    DateTime @default(now()) @map("created_at")
   listing      Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
 
+  @@index([contentHash])
   @@map("listing_images")
 }
 
@@ -352,11 +365,11 @@ model SystemSetting {
 model UserActivityLog {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId    String?  @map("user_id") @db.Uuid
-  action    String   // e.g., "VIEW_PROPERTY", "SEARCH", "EXPRESS_INTEREST"
+  action    String // e.g., "VIEW_PROPERTY", "SEARCH", "EXPRESS_INTEREST"
   entityId  String?  @map("entity_id") // e.g., listingId, interestId
   ipAddress String?  @map("ip_address")
   userAgent String?  @map("user_agent")
-  metadata  Json?    // e.g., { location: 'Delhi', query: '3BHK', connectionStatus: 'Connected' }
+  metadata  Json? // e.g., { location: 'Delhi', query: '3BHK', connectionStatus: 'Connected' }
   createdAt DateTime @default(now()) @map("created_at")
 
   @@map("user_activity_log")
@@ -368,9 +381,9 @@ model EmailLog {
   from      String
   subject   String
   body      String
-  status    String   // e.g., "SENT", "FAILED"
-  error     String?  // error message if failed
-  metadata  Json?    // e.g., { type: 'WELCOME_EMAIL', trigger: 'SIGNUP' }
+  status    String // e.g., "SENT", "FAILED"
+  error     String? // error message if failed
+  metadata  Json? // e.g., { type: 'WELCOME_EMAIL', trigger: 'SIGNUP' }
   createdAt DateTime @default(now()) @map("created_at")
 
   @@map("email_logs")
@@ -379,8 +392,8 @@ model EmailLog {
 model PasswordResetToken {
   id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId    String    @map("user_id") @db.Uuid
-  channel   String    // "EMAIL" | "SMS"
-  target    String    // The email address or phone number the OTP was sent to
+  channel   String // "EMAIL" | "SMS"
+  target    String // The email address or phone number the OTP was sent to
   tokenHash String    @map("token_hash")
   expiresAt DateTime  @map("expires_at")
   usedAt    DateTime? @map("used_at")
@@ -391,7 +404,11 @@ model PasswordResetToken {
   @@map("password_reset_tokens")
 }
 
-
+enum AccountType {
+  OWNER
+  AGENT
+  BUILDER
+}
 
 /// First-party product analytics (page views, searches, funnels, web vitals).
 /// Created by prisma/sql/analytics-events.sql. Rows carry no IP address, no
@@ -419,4 +436,61 @@ model AnalyticsEvent {
   @@index([name, createdAt])
   @@index([listingId, name, createdAt])
   @@map("analytics_events")
+}
+
+enum ReraStatus {
+  NOT_REQUIRED
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+model ListingReport {
+  id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  listingId    String       @map("listing_id") @db.Uuid
+  reporterId   String?      @map("reporter_id") @db.Uuid
+  reason       String
+  details      String?
+  status       ReportStatus @default(OPEN)
+  resolvedById String?      @map("resolved_by_id") @db.Uuid
+  resolvedNote String?      @map("resolved_note")
+  resolvedAt   DateTime?    @map("resolved_at")
+  createdAt    DateTime     @default(now()) @map("created_at")
+  listing      Listing      @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  reporter     Profile?     @relation(fields: [reporterId], references: [id], onDelete: SetNull)
+
+  @@index([listingId])
+  @@index([status, createdAt])
+  @@map("listing_reports")
+}
+
+model PushSubscription {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  endpoint   String    @unique
+  p256dh     String
+  auth       String
+  userAgent  String?   @map("user_agent")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  lastUsedAt DateTime? @map("last_used_at")
+  user       Profile   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_subscriptions")
+}
+
+/// Server-only secrets generated by the app itself (e.g. the web push key pair).
+/// Never exposed through /api/settings.
+model AppSecret {
+  key       String   @id
+  value     String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("app_secrets")
 }

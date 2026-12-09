@@ -65,8 +65,10 @@ export function requiredAccessForAdminPath(pathname: string): AdminAccess | null
       return null;
     case 'listings':
     case 'pincodes':
+    case 'reports':
       return 'listings';
     case 'users':
+    case 'verifications':
       return 'users';
     case 'interests':
       return 'interests';

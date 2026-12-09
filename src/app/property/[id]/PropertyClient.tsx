@@ -55,7 +55,8 @@ import { useToast, Card, Button, Badge } from '@/components/ui';
 import { PhoneVerificationModal } from '@/components/auth/PhoneVerificationModal';
 import { SaveButton } from '@/components/ui/SaveButton';
 import { ShareButton } from '@/components/property/ShareButton';
-import { SimilarAndArea } from '@/components/property/SimilarAndArea';
+import { SimilarAndArea, usePropertyExtras } from '@/components/property/SimilarAndArea';
+import { ReportListing } from '@/components/property/ReportListing';
 import styles from '../property.module.css';
 import { formatPlace } from '@/lib/format-place';
 
@@ -521,6 +522,9 @@ export default function PropertyClient({ listingId, initialListing, breadcrumbs 
     ? listing.keyHighlights.filter((hl: unknown): hl is string => typeof hl === 'string' && hl.trim() !== '')
     : [];
   const propertyDetails = getPropertyDetails(listing);
+  const extras = usePropertyExtras(listingId, listing?.status === 'ACTIVE');
+  const poster = extras?.poster;
+  const posterType = poster?.accountType ?? 'OWNER';
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
@@ -883,12 +887,7 @@ export default function PropertyClient({ listingId, initialListing, breadcrumbs 
               </div>
             )}
 
-            <SimilarAndArea
-              listingId={listing.id}
-              locality={listing.locality}
-              city={listing.city}
-              isLive={listing.status === 'ACTIVE'}
-            />
+            <SimilarAndArea data={extras} locality={listing.locality} city={listing.city} />
           </div>
 
           <div className={styles.rightCol}>
@@ -901,7 +900,9 @@ export default function PropertyClient({ listingId, initialListing, breadcrumbs 
                 </div>
 
                 <div className={styles.ownerSection}>
-                  <div className={styles.ownerTitle}>Property Owner</div>
+                  <div className={styles.ownerTitle}>
+                    {posterType === 'AGENT' ? 'Listed by Agent' : posterType === 'BUILDER' ? 'Listed by Builder' : 'Property Owner'}
+                  </div>
                   <div className={styles.ownerInfo}>
                     <div className={styles.avatar}>
                       {listing.owner?.name ? listing.owner.name.substring(0, 2).toUpperCase() : 'OW'}
@@ -917,9 +918,18 @@ export default function PropertyClient({ listingId, initialListing, breadcrumbs 
                           <AlertCircle size={11} /> Owner Listing
                         </div>
                       )}
-                      <div className={styles.ownerZeroBrokerage}>
-                        <CheckCircle2 size={12} /> Direct Owner • 0% Brokerage
-                      </div>
+                      {posterType === 'OWNER' ? (
+                        <div className={styles.ownerZeroBrokerage}>
+                          <CheckCircle2 size={12} /> Direct Owner • 0% Brokerage
+                        </div>
+                      ) : (
+                        <>
+                          {poster?.companyName && <div className={styles.ownerSub}>{poster.companyName}</div>}
+                          <div className={styles.ownerZeroBrokerage}>
+                            <CheckCircle2 size={12} /> {poster?.reraNumber ? `RERA ${poster.reraNumber}` : posterType === 'AGENT' ? 'Agent listing' : 'Builder listing'}
+                          </div>
+                        </>
+                      )}
                       <div className={styles.ownerSub} style={{ marginTop: '4px' }}>Listing ID: {listing.id.substring(0, 8)}</div>
                     </div>
                   </div>
@@ -973,6 +983,7 @@ export default function PropertyClient({ listingId, initialListing, breadcrumbs 
                   {listing.status === 'ACTIVE' && (
                     <SaveButton listingId={listing.id} withLabel className={styles.saveButton} activeClassName={styles.saveButtonActive} />
                   )}
+                  {listing.status === 'ACTIVE' && <ReportListing listingId={listing.id} />}
                 </div>
               </div>
             </div>

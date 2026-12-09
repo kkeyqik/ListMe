@@ -1,10 +1,33 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { Prisma, ListingStatus, UserStatus } from '@prisma/client';
+import { Prisma, ListingStatus, UserStatus, PropertyType } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { isUuid } from '@/lib/ids';
 import { approxListingArea } from '@/lib/approx-location';
 
 const LIMIT = 6;
+
+// Similar means the same kind of property: homes, land, or commercial space.
+const TYPE_GROUPS: PropertyType[][] = [
+  [PropertyType.APARTMENT, PropertyType.BUILDER_FLOOR, PropertyType.PENTHOUSE, PropertyType.STUDIO],
+  [PropertyType.HOUSE, PropertyType.VILLA, PropertyType.FARM_HOUSE],
+  [PropertyType.PLOT],
+  [PropertyType.PG],
+  [PropertyType.OFFICE, PropertyType.SHOP, PropertyType.WAREHOUSE],
+  [PropertyType.COMMERCIAL_LAND],
+];
+const RESIDENTIAL: PropertyType[] = [
+  PropertyType.APARTMENT, PropertyType.BUILDER_FLOOR, PropertyType.PENTHOUSE, PropertyType.STUDIO,
+  PropertyType.HOUSE, PropertyType.VILLA, PropertyType.FARM_HOUSE,
+];
+
+function typeGroup(t: PropertyType): PropertyType[] {
+  return TYPE_GROUPS.find((g) => g.includes(t)) ?? [t];
+}
+
+/** Widest group still "similar": all homes for a home, otherwise the same group. */
+function broadGroup(t: PropertyType): PropertyType[] {
+  return RESIDENTIAL.includes(t) ? RESIDENTIAL : typeGroup(t);
+}
 
 // Public card fields only: no address, pin, owner id or moderation notes.
 const CARD_SELECT = {
@@ -40,6 +63,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
       select: {
         id: true, status: true, city: true, locality: true, listingFor: true, propertyType: true,
         bedrooms: true, askingPrice: true, latitude: true, longitude: true,
+        owner: { select: { accountType: true, companyName: true, reraNumber: true, reraStatus: true } },
       },
     });
     if (!listing || listing.status !== ListingStatus.ACTIVE) {
@@ -56,6 +80,8 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     };
 
     // Tightest first, then widen until we have enough.
+    const group = typeGroup(listing.propertyType);
+    const broad = broadGroup(listing.propertyType);
     const tiers: Prisma.ListingWhereInput[] = [
       {
         ...base,
@@ -63,9 +89,9 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
         ...(listing.bedrooms ? { bedrooms: { gte: listing.bedrooms - 1, lte: listing.bedrooms + 1 } } : {}),
         askingPrice: { gte: price * 0.7, lte: price * 1.3 },
       },
-      { ...base, propertyType: listing.propertyType, askingPrice: { gte: price * 0.5, lte: price * 1.6 } },
-      { ...base, propertyType: listing.propertyType },
-      base,
+      { ...base, propertyType: { in: group }, askingPrice: { gte: price * 0.5, lte: price * 1.6 } },
+      { ...base, propertyType: { in: group } },
+      { ...base, propertyType: { in: broad } },
     ];
 
     const found: Prisma.ListingGetPayload<{ select: typeof CARD_SELECT }>[] = [];
@@ -95,6 +121,12 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
       {
         listings: found.map((l) => ({ ...l, askingPrice: l.askingPrice.toString(), imageUrl: l.images[0]?.imageUrl ?? null, images: undefined })),
         area,
+        // Who posted it (owner / agent / builder); RERA number only once checked by the admin.
+        poster: {
+          accountType: listing.owner.accountType,
+          companyName: listing.owner.accountType === 'OWNER' ? null : listing.owner.companyName,
+          reraNumber: listing.owner.reraStatus === 'VERIFIED' ? listing.owner.reraNumber : null,
+        },
       },
       { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } }
     );
