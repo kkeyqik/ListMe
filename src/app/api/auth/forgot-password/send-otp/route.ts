@@ -31,6 +31,9 @@ function maskPhone(phone: string): string {
   return `${prefix}••••• ••${last4}`;
 }
 
+/** Reset codes one account may be sent per hour, across all server instances. */
+const ACCOUNT_CODES_PER_HOUR = 5;
+
 export async function POST(request: NextRequest) {
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || request.headers.get('x-real-ip') || 'unknown';
   const rateLimitResult = rateLimit(`send-otp:${ip}`, 5, 15 * 60 * 1000);
@@ -136,13 +139,34 @@ export async function POST(request: NextRequest) {
     const otp = isMockEnabled ? '123456' : crypto.randomInt(100000, 1000000).toString();
     const tokenHash = crypto.createHash('sha256').update(otp).digest('hex');
 
-    // Invalidate previous active tokens for this user and channel
-    await prisma.passwordResetToken.deleteMany({
+    // Durable per-account cap. The in-memory limit above is per server
+    // instance, so the codes issued in the last hour are also counted in the
+    // database (each code allows 5 guesses, so this caps guesses per hour).
+    const hourAgo = new Date(Date.now() - 60 * 60 * 1000);
+    const recentCodes = await prisma.passwordResetToken.count({
+      where: { userId: profile.id, createdAt: { gte: hourAgo } },
+    });
+    if (recentCodes >= ACCOUNT_CODES_PER_HOUR) {
+      return NextResponse.json(
+        { message: 'Too many codes requested for this account. Please try again later.' },
+        { status: 429, headers: { 'Retry-After': '3600' } }
+      );
+    }
+
+    // Expire (not delete) previous active codes for this user and channel, so
+    // they still count towards the hourly cap. Rows older than a day go.
+    const now = new Date();
+    await prisma.passwordResetToken.updateMany({
       where: {
         userId: profile.id,
         channel: channel.toUpperCase(),
         usedAt: null,
+        expiresAt: { gt: now },
       },
+      data: { expiresAt: now },
+    });
+    await prisma.passwordResetToken.deleteMany({
+      where: { userId: profile.id, createdAt: { lt: new Date(Date.now() - 24 * 60 * 60 * 1000) } },
     });
 
     // Save token to database with 10-minute expiry

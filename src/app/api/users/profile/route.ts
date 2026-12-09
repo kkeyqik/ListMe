@@ -53,7 +53,8 @@ export async function POST(request: NextRequest) {
     // body alone, so nobody can claim (and lock out) someone else's address.
     const supabase = await createClient();
     const { data: { user: authUser } } = await supabase.auth.getUser();
-    const authEmail = authUser?.id === userId && authUser.email ? authUser.email.toLowerCase() : null;
+    const authEmail =
+      authUser?.id === userId && authUser.email && authUser.email_confirmed_at ? authUser.email.toLowerCase() : null;
     if (authEmail && authEmail !== String(email).trim().toLowerCase()) {
       return NextResponse.json(
         { message: 'This email does not match the account you are signed in with' },

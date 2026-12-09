@@ -37,6 +37,7 @@ const getListing = cache(async (id: string) =>
           name: true,
           phoneVerified: true,
           role: true,
+          status: true,
         },
       },
     },
@@ -65,7 +66,7 @@ export async function generateMetadata({ params }: PropertyPageProps): Promise<M
 
   // Pending, rejected and deactivated listings are only previewed by their owner
   // and admins, so give them a neutral title and keep them out of search engines.
-  if (listing.status !== 'ACTIVE') {
+  if (listing.status !== 'ACTIVE' || listing.owner.status !== 'ACTIVE') {
     return {
       title: 'Listing Preview — ListMe',
       robots: { index: false, follow: false },
@@ -124,7 +125,9 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
   }
 
   // Pending, rejected and deactivated listings are visible only to their owner and admins
-  if (listing.status !== 'ACTIVE') {
+  // Pending, rejected and deactivated listings, and listings whose owner is
+  // suspended or banned (the API hides those too), are owner/admin previews.
+  if (listing.status !== 'ACTIVE' || listing.owner.status !== 'ACTIVE') {
     const viewerId = await getAuthenticatedUserId();
     let canPreview = !!viewerId && viewerId === listing.ownerId;
     if (viewerId && !canPreview) {
@@ -137,8 +140,10 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
   }
 
   // Obfuscate owner contact details and documents for the initial server render
+  // ownerId and rejectionReason are internal: keep them out of the page payload.
+  const { ownerId: _ownerId, rejectionReason: _rejectionReason, ...publicFields } = listing;
   const sanitizedListing = {
-    ...listing,
+    ...publicFields,
     owner: {
       name: listing.owner.name,
       // Only a yes/no for the badge: the owner's id and role are not sent to the browser

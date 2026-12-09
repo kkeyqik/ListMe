@@ -4,6 +4,7 @@ import { SESSION_COOKIE_NAME } from '@/lib/session';
 import { MFA_COOKIE_NAME, getClearedMfaCookieOptions } from '@/lib/mfa-cookie';
 import { getAuthenticatedUserId } from '@/lib/server-auth';
 import { logUserActivity } from '@/lib/activity-logger';
+import { createClient } from '@/lib/supabase/server';
 
 /**
  * POST /api/auth/logout
@@ -16,6 +17,16 @@ import { logUserActivity } from '@/lib/activity-logger';
 export async function POST(request: NextRequest) {
   try {
     const userId = await getAuthenticatedUserId();
+    // Revoke the Supabase session on the server too. Clearing the sb-* cookies
+    // alone leaves the refresh token valid, so a copied cookie would keep
+    // working after logout.
+    try {
+      const supabase = await createClient();
+      await supabase.auth.signOut({ scope: 'local' });
+    } catch (err) {
+      console.warn('[POST /api/auth/logout] Supabase signOut failed:', err);
+    }
+
     const cookieStore = await cookies();
 
     // Clear our session cookie.
