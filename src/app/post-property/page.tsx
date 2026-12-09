@@ -104,7 +104,7 @@ const TESTIMONIALS = [
   },
   {
     id: 'test-3',
-    text: "As a commercial asset builder, I manage multiple listings. The ListMe admin dashboard makes tracking leads and managing details simple. Plus, the Verified Owner badge instantly built trust with buyers. Completely free with zero brokerage!",
+    text: "As a commercial asset builder, I manage multiple listings. The ListMe admin dashboard makes tracking leads and managing details simple. Plus, the documents-submitted tag instantly built trust with buyers. Completely free with zero brokerage!",
     author: "Rajesh Mehta",
     role: "Commercial Asset Builder, Mumbai",
     avatarInitials: "RM"
@@ -168,8 +168,8 @@ const FAQS = [
     answer: "There is absolutely zero brokerage. If you list your property on ListMe, you pay nothing. The transaction is done directly between the owner and seeker. We do not take a cut or charge hidden fees."
   },
   {
-    question: "What documents do I need to get the Verified Owner badge?",
-    answer: "You simply need to upload a utility bill (like electricity or water bill) or standard registry documents confirming ownership. Our team will review it in under 24 hours to award the Verified Owner badge."
+    question: "What documents can I submit with my listing?",
+    answer: "You can upload a utility bill (like an electricity or water bill), a property tax receipt or registry documents. Listings with papers attached show a \"Documents submitted\" tag. Documents are private: only you and the ListMe team can see them."
   }
 ];
 
@@ -2140,7 +2140,7 @@ export default function PostPropertyPage() {
 
                         <div className={styles.verifiedOverlay}>
                           <Badge variant="success" size="sm" className={styles.verifiedBadge}>
-                            ✓ Verified Owner
+                            ✓ Direct Owner
                           </Badge>
                         </div>
                       </div>
@@ -2208,7 +2208,7 @@ export default function PostPropertyPage() {
                       {prop.verified && (
                         <div className={styles.verifiedOverlay}>
                           <Badge variant="success" size="sm" className={styles.verifiedBadge}>
-                            ✓ Verified Owner
+                            ✓ Direct Owner
                           </Badge>
                         </div>
                       )}
@@ -2304,9 +2304,9 @@ export default function PostPropertyPage() {
                 <div className={styles.benefitIconWrapper}>
                   <ShieldCheck size={24} />
                 </div>
-                <h3 className={styles.benefitTitle}>Verified Owner Badge</h3>
+                <h3 className={styles.benefitTitle}>Documents Submitted Tag</h3>
                 <p className={styles.benefitDesc}>
-                  Get a premium check badge that indicates direct, verified owner status, building instant trust with seekers.
+                  Upload your ownership papers and your listing shows a "Documents submitted" tag, so seekers know you are the direct owner.
                 </p>
               </div>
 

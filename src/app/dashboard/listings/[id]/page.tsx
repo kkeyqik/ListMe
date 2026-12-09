@@ -15,11 +15,13 @@ import {
   Mail, 
   Calendar,
   FileText,
-  AlertTriangle
+  AlertTriangle,
+  Clock
 } from 'lucide-react';
 import { useToast, Button, Card, Badge } from '@/components/ui';
 import styles from '@/app/dashboard/dashboard.module.css';
 import { isSyntheticEmail } from '@/lib/ids';
+import { ownerStatusLabel, ownerStatusVariant, PROCESSING_PROMISE } from '@/lib/listing-status';
 
 interface ListingDetailProps {
   params: Promise<{ id: string }>;
@@ -86,7 +88,7 @@ export default function OwnerListingDetail({ params }: ListingDetailProps) {
       });
       const data = await res.json();
       if (res.ok) {
-        showToast('Success', 'Listing resubmitted. It will go live once an admin approves it.', 'success');
+        showToast('Success', 'Listing resubmitted. Processing now, live within 24 hours.', 'success');
         setListing((prev: any) => (prev ? { ...prev, status: data.listing?.status || 'PENDING_REVIEW' } : prev));
       } else {
         showToast('Error', data.message || 'Could not resubmit the listing', 'error');
@@ -125,15 +127,11 @@ export default function OwnerListingDetail({ params }: ListingDetailProps) {
         <div>
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginBottom: '0.5rem' }}>
             <Badge variant="neutral" size="sm">{listing.listingFor}</Badge>
-            <Badge 
-              variant={
-                listing.status === 'ACTIVE' ? 'success' :
-                listing.status === 'PENDING_REVIEW' ? 'warning' :
-                listing.status === 'REJECTED' ? 'error' : 'neutral'
-              }
+            <Badge
+              variant={ownerStatusVariant(listing.status)}
               size="sm"
             >
-              {listing.status.replace('_', ' ')}
+              {ownerStatusLabel(listing.status)}
             </Badge>
           </div>
           <h1 className={styles.welcomeText}>{listing.title}</h1>
@@ -154,6 +152,19 @@ export default function OwnerListingDetail({ params }: ListingDetailProps) {
         </div>
       </div>
 
+      {/* Processing notice */}
+      {listing.status === 'PENDING_REVIEW' && (
+        <Card padding="md" style={{ marginBottom: '2rem', border: '1px solid var(--color-warning, #d97706)' }}>
+          <div role="status" style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start' }}>
+            <Clock size={20} style={{ color: 'var(--color-warning, #d97706)', flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
+            <div style={{ fontSize: '0.937rem', color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
+              <strong style={{ color: 'var(--color-neutral-900)' }}>Processing. {PROCESSING_PROMISE}.</strong>
+              <div>We run quick quality checks on every new or changed listing. You will get a notification as soon as it is live.</div>
+            </div>
+          </div>
+        </Card>
+      )}
+
       {/* Moderation feedback */}
       {listing.status === 'REJECTED' && (
         <Card padding="md" style={{ marginBottom: '2rem', border: '1px solid var(--color-error)' }}>
@@ -161,7 +172,7 @@ export default function OwnerListingDetail({ params }: ListingDetailProps) {
             <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start', flex: '1', minWidth: '240px' }}>
               <AlertTriangle size={20} style={{ color: 'var(--color-error)', flexShrink: 0, marginTop: '2px' }} />
               <div style={{ fontSize: '0.937rem', color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
-                <strong style={{ color: 'var(--color-neutral-900)' }}>This listing was not approved.</strong>
+                <strong style={{ color: 'var(--color-neutral-900)' }}>This listing needs a few changes before it can go live.</strong>
                 <div>{listing.rejectionReason ? `Reason: ${listing.rejectionReason}` : 'No reason was given.'}</div>
                 <div>Fix the problem by editing the listing (saving it resubmits it), or resubmit it as it is.</div>
               </div>
@@ -181,10 +192,10 @@ export default function OwnerListingDetail({ params }: ListingDetailProps) {
         <Card padding="md" style={{ marginBottom: '2rem' }}>
           <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' }}>
             <span style={{ fontSize: '0.937rem', color: 'var(--color-text-secondary)' }}>
-              This listing is not visible to seekers. Resubmit it to send it for review and put it back live.
+              This listing is not visible to seekers. Resubmit it to put it back live within 24 hours.
             </span>
             <Button onClick={handleResubmit} variant="outline" size="sm" loading={resubmitting}>
-              Resubmit for Review
+              Resubmit
             </Button>
           </div>
         </Card>

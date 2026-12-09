@@ -15,6 +15,7 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { useToast, Card, Button, Badge } from '@/components/ui';
 import styles from './dashboard.module.css';
+import { ownerStatusLabel, ownerStatusVariant } from '@/lib/listing-status';
 
 export default function DashboardHome() {
   const { user, profile, loading: authLoading } = useAuth();
@@ -189,15 +190,11 @@ export default function DashboardHome() {
                       </td>
                       <td className={styles.td}>{formatPrice(listing.askingPrice)}</td>
                       <td className={styles.td}>
-                        <Badge 
-                          variant={
-                            listing.status === 'ACTIVE' ? 'success' :
-                            listing.status === 'PENDING_REVIEW' ? 'warning' :
-                            listing.status === 'REJECTED' ? 'error' : 'neutral'
-                          }
+                        <Badge
+                          variant={ownerStatusVariant(listing.status)}
                           size="sm"
                         >
-                          {listing.status.replace('_', ' ')}
+                          {ownerStatusLabel(listing.status)}
                         </Badge>
                       </td>
                       <td className={styles.td} style={{ textAlign: 'right' }}>
