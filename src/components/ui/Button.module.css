@@ -39,6 +39,13 @@
   border-radius: var(--radius-sm);
 }
 
+/* Touch screens: small buttons still get a 44px tap target. */
+@media (max-width: 1023px) {
+  .sm {
+    min-height: 44px;
+  }
+}
+
 .md {
   font-size: 1rem;
   padding: 0.625rem 1.5rem;

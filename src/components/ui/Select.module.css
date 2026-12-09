@@ -73,6 +73,13 @@
   font-size: 0.875rem;
 }
 
+/* Touch screens: small selects still get a 44px tap target. */
+@media (max-width: 1023px) {
+  .sizeSm {
+    min-height: 44px;
+  }
+}
+
 /* With Left Icon */
 .hasLeftIcon {
   padding-left: 2.75rem;

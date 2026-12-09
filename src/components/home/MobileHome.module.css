@@ -843,3 +843,22 @@
   font-size: 0.75rem;
   color: #64748b;
 }
+
+/* Locality card: pin icon instead of a photo */
+.localityIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(96, 122, 102, 0.12);
+  color: var(--color-sage);
+  flex-shrink: 0;
+}
+
+.localityLink {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--color-navy);
+}
