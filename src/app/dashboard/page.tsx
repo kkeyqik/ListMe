@@ -16,6 +16,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useToast, Card, Button, Badge } from '@/components/ui';
 import styles from './dashboard.module.css';
 import { ownerStatusLabel, ownerStatusVariant } from '@/lib/listing-status';
+import { PushToggle } from '@/components/notifications/PushToggle';
 
 export default function DashboardHome() {
   const { user, profile, loading: authLoading } = useAuth();
@@ -102,6 +103,8 @@ export default function DashboardHome() {
           Add New Listing
         </Button>
       </div>
+
+      <PushToggle compact />
 
       {loadError && (
         <div role="alert" className={styles.errorBanner}>

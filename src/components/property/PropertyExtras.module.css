@@ -263,3 +263,90 @@
   font-size: 0.78rem;
   color: var(--color-text-secondary, #475569);
 }
+
+/* Report */
+.reportButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0.5rem;
+  border: none;
+  background: transparent;
+  color: var(--color-text-secondary, #475569);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  text-decoration: underline;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.reportButton:disabled {
+  text-decoration: none;
+  cursor: default;
+}
+
+.reportButton:focus-visible {
+  outline: 2px solid var(--color-sage, #607A66);
+  outline-offset: 2px;
+}
+
+.reportFieldset {
+  border: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.reportLegend {
+  display: block;
+  font-weight: 600;
+  font-size: 0.875rem;
+  margin-bottom: 0.5rem;
+  color: var(--color-navy, #0A1128);
+}
+
+.reportOption {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.reportOption input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-sage, #607A66);
+}
+
+.reportTextarea {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--color-neutral-200, #e2e8f0);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  resize: vertical;
+}
+
+.reportNote {
+  margin: 0.75rem 0 0;
+  font-size: 0.78rem;
+  color: var(--color-text-secondary, #475569);
+}
+
+/* Posted by */
+.posterLine {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-sage, #607A66);
+}

@@ -7,6 +7,7 @@ import { useToast, Card, Input, Button, Badge } from '@/components/ui';
 import { PhoneVerificationModal } from '@/components/auth/PhoneVerificationModal';
 import styles from '../dashboard.module.css';
 import { isSyntheticEmail } from '@/lib/ids';
+import { AccountTypeCard } from '@/components/account/AccountTypeCard';
 
 export default function Profile() {
   const { profile, refreshProfile } = useAuth();
@@ -112,6 +113,8 @@ export default function Profile() {
       </Card>
 
       {/* Profile Form */}
+      <AccountTypeCard />
+
       <Card padding="lg">
         <form onSubmit={handleSaveProfile} className={styles.form}>
           <Input

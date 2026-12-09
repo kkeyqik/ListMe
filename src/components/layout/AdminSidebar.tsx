@@ -18,7 +18,9 @@ import {
   Shield,
   Search,
   Home,
-  BarChart3
+  BarChart3,
+  Flag,
+  BadgeCheck
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { hasAdminAccess } from '@/lib/admin-permissions';
@@ -71,7 +73,9 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
     { label: 'Overview', href: '/admin', icon: <LayoutDashboard size={16} className={styles.icon} />, show: true },
     { label: 'All Listings', href: '/admin/listings', icon: <Building2 size={16} className={styles.icon} />, show: can('listings') },
     { label: 'By Pincode', href: '/admin/pincodes', icon: <MapPin size={16} className={styles.icon} />, show: can('listings') },
+    { label: 'Reports', href: '/admin/reports', icon: <Flag size={16} className={styles.icon} />, show: can('listings') },
     { label: 'Users', href: '/admin/users', icon: <Users size={16} className={styles.icon} />, show: can('users') },
+    { label: 'RERA Checks', href: '/admin/verifications', icon: <BadgeCheck size={16} className={styles.icon} />, show: can('users') },
     { label: 'Role Manager', href: '/admin/roles', icon: <Shield size={16} className={styles.icon} />, show: can('super') },
     { label: 'Interest Tracking', href: '/admin/interests', icon: <Heart size={16} className={styles.icon} />, show: can('interests') },
     { label: 'Activity Log', href: '/admin/activity', icon: <FileText size={16} className={styles.icon} />, show: can('super') },

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Bell, BellOff, Check, Clock, Link as LinkIcon } from 'lucide-react';
 import { useToast, Card, Button, Badge } from '@/components/ui';
 import styles from '../dashboard.module.css';
+import { PushToggle } from '@/components/notifications/PushToggle';
 
 const PAGE_SIZE = 20;
 const MAX_LIMIT = 100;
@@ -114,6 +115,8 @@ export default function Notifications() {
           </Button>
         )}
       </div>
+
+      <PushToggle />
 
       {/* Notifications List */}
       {loading ? (

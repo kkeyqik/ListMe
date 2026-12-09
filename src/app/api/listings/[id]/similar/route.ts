@@ -40,6 +40,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
       select: {
         id: true, status: true, city: true, locality: true, listingFor: true, propertyType: true,
         bedrooms: true, askingPrice: true, latitude: true, longitude: true,
+        owner: { select: { accountType: true, companyName: true, reraNumber: true, reraStatus: true } },
       },
     });
     if (!listing || listing.status !== ListingStatus.ACTIVE) {
@@ -95,6 +96,12 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
       {
         listings: found.map((l) => ({ ...l, askingPrice: l.askingPrice.toString(), imageUrl: l.images[0]?.imageUrl ?? null, images: undefined })),
         area,
+        // Who posted it (owner / agent / builder); RERA number only once checked by the admin.
+        poster: {
+          accountType: listing.owner.accountType,
+          companyName: listing.owner.accountType === 'OWNER' ? null : listing.owner.companyName,
+          reraNumber: listing.owner.reraStatus === 'VERIFIED' ? listing.owner.reraNumber : null,
+        },
       },
       { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } }
     );

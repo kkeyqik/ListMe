@@ -12,6 +12,8 @@ import { sendEmail } from '@/lib/email';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { LISTING_IMAGES_BUCKET, LISTING_DOCUMENTS_BUCKET, LISTING_VIDEOS_BUCKET } from '@/lib/upload-rules';
 import { hasVerifiedMfaCookie } from '@/lib/admin-mfa';
+import { sendPushToUser } from '@/lib/push';
+import { refreshListingFlags } from '@/lib/listing-quality';
 
 // Statuses an owner may move their own listing to, keyed by the current status.
 // Everything else (approve, reject, expire) is an admin decision.
@@ -36,7 +38,7 @@ async function notifyOwnerOfModeration(
     message = `"${listing.title}" was approved and is now visible to seekers.`;
   } else if (newStatus === ListingStatus.REJECTED) {
     title = 'Your listing needs changes';
-    message = `"${listing.title}" was not approved.${reason ? ` Reason: ${reason}.` : ''} Edit the listing to fix it, then resubmit it for review.`;
+    message = `"${listing.title}" was not approved.${reason ? ` Reason: ${reason}.` : ''} Edit the listing to fix it and resubmit it. It will be live within 24 hours of the fix.`;
   } else if (newStatus === ListingStatus.DEACTIVATED) {
     title = 'Your listing was deactivated';
     message = `"${listing.title}" is no longer visible to seekers.${reason ? ` Reason: ${reason}.` : ''}`;
@@ -56,6 +58,8 @@ async function notifyOwnerOfModeration(
   } catch (err) {
     console.error('[listings/id] owner notification failed:', err);
   }
+
+  await sendPushToUser(listing.ownerId, { title, body: message, url: `/dashboard/listings/${listing.id}` });
 
   if (newStatus === ListingStatus.DEACTIVATED) return;
   try {
@@ -141,6 +145,10 @@ export async function GET(
             role: true,
             phoneVerified: true,
             status: true,
+            accountType: true,
+            companyName: true,
+            reraNumber: true,
+            reraStatus: true,
           },
         },
       },
@@ -219,9 +227,12 @@ export async function GET(
 
     // The owner's internal id, role and account status are not for the public.
     // Admin-posted listings still show as verified, as the page did with the role.
-    const { id: _ownerId, role: ownerRole, status: _ownerStatus, ...ownerFields } = listing.owner;
+    const { id: _ownerId, role: ownerRole, status: _ownerStatus, reraNumber, reraStatus, ...ownerFields } = listing.owner;
     const owner = {
       ...ownerFields,
+      // A RERA number is shown only once the admin has checked it.
+      reraNumber: reraStatus === 'VERIFIED' ? reraNumber : null,
+      reraVerified: reraStatus === 'VERIFIED',
       phoneVerified: ownerFields.phoneVerified || ownerRole === 'ADMIN' || ownerRole === 'SUPER_ADMIN',
     };
     if (canViewOwnerContact) {
@@ -232,7 +243,7 @@ export async function GET(
       owner.phone = '[Hidden - Click Interested to Contact]';
     }
 
-    const { ownerId: _listingOwnerId, rejectionReason: _rejectionReason, ...publicListing } = listing;
+    const { ownerId: _listingOwnerId, rejectionReason: _rejectionReason, qualityFlags: _flags, ...publicListing } = listing;
     return NextResponse.json({
       listing: {
         ...publicListing,
@@ -505,6 +516,11 @@ export async function PUT(
       where: { id },
       data: updateData,
     });
+
+    // Re-run the duplicate / price checks when a listing goes (back) to processing.
+    if (updatedListing.status === ListingStatus.PENDING_REVIEW) {
+      after(() => refreshListingFlags(id));
+    }
 
     // Tell the owner about approve / reject / deactivate (not when admins edit their own listing).
     if (moderationChange && listing.ownerId !== userId) {

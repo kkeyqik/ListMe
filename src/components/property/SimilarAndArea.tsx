@@ -43,33 +43,39 @@ export function formatShortPrice(price: string | number, rent: boolean): string 
   return rent ? `${s}/mo` : s;
 }
 
-/** Hook: fetches similar listings and the approximate area once per listing. */
-function useSimilar(listingId: string, enabled: boolean) {
-  const [data, setData] = useState<{ listings: SimilarListing[]; area: Area | null } | null>(null);
+export interface PropertyPoster {
+  accountType: 'OWNER' | 'AGENT' | 'BUILDER';
+  companyName: string | null;
+  reraNumber: string | null;
+}
+
+export interface PropertyExtras {
+  listings: SimilarListing[];
+  area: Area | null;
+  poster: PropertyPoster | null;
+}
+
+/** Fetches similar listings, the approximate area and who posted it, once per listing. */
+export function usePropertyExtras(listingId: string, enabled: boolean): PropertyExtras | null {
+  const [data, setData] = useState<PropertyExtras | null>(null);
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
     fetch(`/api/listings/${listingId}/similar`)
       .then((r) => (r.ok ? r.json() : null))
       .then((json) => {
-        if (!cancelled) setData(json ? { listings: json.listings || [], area: json.area || null } : { listings: [], area: null });
+        if (!cancelled) {
+          setData(json ? { listings: json.listings || [], area: json.area || null, poster: json.poster || null } : { listings: [], area: null, poster: null });
+        }
       })
       .catch(() => {
-        if (!cancelled) setData({ listings: [], area: null });
+        if (!cancelled) setData({ listings: [], area: null, poster: null });
       });
     return () => {
       cancelled = true;
     };
   }, [listingId, enabled]);
   return data;
-}
-
-interface Props {
-  listingId: string;
-  locality: string;
-  city: string;
-  /** Only live listings have similar listings / a public map */
-  isLive: boolean;
 }
 
 export function PropertyAreaMap({ area, locality, city }: { area: Area | null; locality: string; city: string }) {
@@ -133,9 +139,8 @@ export function SimilarListings({ listings }: { listings: SimilarListing[] }) {
 }
 
 /** Map of the approximate area plus similar live listings. */
-export function SimilarAndArea({ listingId, locality, city, isLive }: Props) {
-  const data = useSimilar(listingId, isLive);
-  if (!isLive || !data) return null;
+export function SimilarAndArea({ data, locality, city }: { data: PropertyExtras | null; locality: string; city: string }) {
+  if (!data) return null;
   return (
     <>
       <PropertyAreaMap area={data.area} locality={locality} city={city} />
