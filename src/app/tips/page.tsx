@@ -120,8 +120,8 @@ const PERSONA_CONFIG: Record<
       },
       {
         id: 's-2',
-        title: 'Apply for ListMe "Verified Owner" Badge',
-        description: 'Upload property electricity or water bill to get the verified badge and boost inquiry response rates by 3x.',
+        title: 'Attach Ownership Papers to Your Listing',
+        description: 'Upload an electricity bill, tax receipt or deed so your listing shows a "Documents submitted" tag and earns more trust.',
       },
       {
         id: 's-3',

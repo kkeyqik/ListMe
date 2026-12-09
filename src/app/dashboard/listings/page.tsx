@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useToast, Button, Input, Card, Badge, Modal, Select } from '@/components/ui';
 import styles from '../dashboard.module.css';
+import { ownerStatusLabel, ownerStatusVariant, PROCESSING_PROMISE } from '@/lib/listing-status';
 
 const PAGE_SIZE = 50;
 
@@ -89,7 +90,7 @@ export default function MyListings() {
         showToast(
           'Success',
           status === 'PENDING_REVIEW'
-            ? 'Listing resubmitted. It will go live once an admin approves it.'
+            ? 'Listing resubmitted. Processing now, live within 24 hours.'
             : 'Listing deactivated. It is no longer visible to seekers.',
           'success'
         );
@@ -184,10 +185,10 @@ export default function MyListings() {
                 fullWidth
               >
                 <option value="ALL">All Statuses</option>
-                <option value="ACTIVE">Active</option>
-                <option value="PENDING_REVIEW">Pending Review</option>
-                <option value="REJECTED">Rejected</option>
-                <option value="DEACTIVATED">Deactivated</option>
+                <option value="ACTIVE">Live</option>
+                <option value="PENDING_REVIEW">Processing</option>
+                <option value="REJECTED">Needs changes</option>
+                <option value="DEACTIVATED">Paused</option>
                 <option value="EXPIRED">Expired</option>
               </Select>
             </div>
@@ -250,21 +251,22 @@ export default function MyListings() {
                   </td>
                   <td className={styles.td}>{formatPrice(listing.askingPrice)}</td>
                   <td className={styles.td}>
-                    <Badge 
-                      variant={
-                        listing.status === 'ACTIVE' ? 'success' :
-                        listing.status === 'PENDING_REVIEW' ? 'warning' :
-                        listing.status === 'REJECTED' ? 'error' : 'neutral'
-                      }
+                    <Badge
+                      variant={ownerStatusVariant(listing.status)}
                       size="sm"
                     >
-                      {listing.status.replace('_', ' ')}
+                      {ownerStatusLabel(listing.status)}
                     </Badge>
+                    {listing.status === 'PENDING_REVIEW' && (
+                      <div style={{ marginTop: '0.375rem', fontSize: '0.75rem', color: 'var(--color-text-secondary)', maxWidth: '240px', lineHeight: 1.4 }}>
+                        {PROCESSING_PROMISE}
+                      </div>
+                    )}
                     {listing.status === 'REJECTED' && (
                       <div style={{ marginTop: '0.375rem', fontSize: '0.75rem', color: 'var(--color-error)', maxWidth: '240px', lineHeight: 1.4 }}>
                         {listing.rejectionReason
                           ? <>Reason: {listing.rejectionReason}</>
-                          : 'Not approved. Edit the listing and resubmit it for review.'}
+                          : 'Needs changes. Edit the listing and resubmit it.'}
                       </div>
                     )}
                   </td>

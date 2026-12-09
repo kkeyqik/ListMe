@@ -956,7 +956,7 @@ export default function EditListing({ params }: EditListingProps) {
       !isAdminEditor &&
       initial?.status === 'ACTIVE' &&
       !window.confirm(
-        'You changed the price, type, or location of this listing. After saving, it will go back to admin review and be hidden from search until it is approved again. Continue?'
+        'You changed the price, type, or location of this listing. After saving, it will be processed again and hidden from search for up to 24 hours. Continue?'
       )
     ) {
       return;
@@ -992,7 +992,7 @@ export default function EditListing({ params }: EditListingProps) {
         showToast(
           'Success',
           sentForReview
-            ? 'Listing updated and sent for admin review'
+            ? 'Listing updated. Processing now, live within 24 hours.'
             : 'Listing updated successfully',
           'success'
         );
@@ -1052,7 +1052,7 @@ export default function EditListing({ params }: EditListingProps) {
       {/* Header */}
       <div className={styles.header}>
         <h1 className={styles.title}>Edit Property Details</h1>
-        <p className={styles.subtitle}>Modify your listing specs below. Core updates will trigger a review status reset.</p>
+        <p className={styles.subtitle}>Modify your listing specs below. Changing price, type or location sends the listing for processing again (live within 24 hours).</p>
       </div>
 
       {/* Steps Indicator */}

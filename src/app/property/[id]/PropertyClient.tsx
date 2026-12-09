@@ -724,7 +724,7 @@ export default function PropertyClient({ listingId, initialListing, breadcrumbs 
                   </div>
                   <div>
                     <div className={styles.trustMainTitle}>
-                      {isOwnerVerified ? '100% Direct from Verified Owner' : 'Direct from Property Owner'}
+                      '100% Direct from Property Owner'
                     </div>
                     <div className={styles.trustSubTitle}>Zero Brokerage • Zero Middlemen • Direct Connection</div>
                   </div>
@@ -872,7 +872,7 @@ export default function PropertyClient({ listingId, initialListing, breadcrumbs 
                       <div className={styles.ownerName}>{listing.owner?.name || 'Property Owner'}</div>
                       {isOwnerVerified ? (
                         <div className={styles.ownerVerifiedPill}>
-                          <ShieldCheck size={11} /> Verified Owner
+                          <ShieldCheck size={11} /> Phone Verified
                         </div>
                       ) : (
                         <div className={styles.ownerUnverifiedPill}>

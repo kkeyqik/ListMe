@@ -130,7 +130,7 @@ const ARTICLES_DATA: Article[] = [
     id: 'art-6',
     slug: 'essential-documents-verified-owner-badge',
     category: 'Legal',
-    title: 'Why Verified Owner Badges Are Driving 300% More Inquiries in 2026',
+    title: 'Why Owners Who Share Documents Get More Genuine Enquiries',
     excerpt: 'Seekers are exhausted by phantom listings and duplicate broker ads. Find out why submitting proof of ownership creates an instant trust moat that accelerates genuine buyer discussions.',
     date: 'June 10, 2026',
     readTime: '3 min read',

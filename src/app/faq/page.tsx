@@ -52,7 +52,7 @@ const FAQS_DATA: FAQItem[] = [
     id: 'buy-2',
     category: 'Buyers',
     question: 'Are properties on ListMe verified against fake listings?',
-    answer: 'Yes. Every listing posted on ListMe goes through our automated verification engine and manual document screening. Properties with the "Verified Owner" badge have submitted utility bills or ownership title proofs confirming legitimate ownership.',
+    answer: 'Yes. Every listing posted on ListMe is checked by our team before it goes live, and owners must verify their phone number. Listings tagged "Documents submitted" have uploaded utility bills or ownership papers. Always check original documents yourself before paying anything.',
   },
   {
     id: 'buy-3',
@@ -65,8 +65,8 @@ const FAQS_DATA: FAQItem[] = [
   {
     id: 'ver-1',
     category: 'Verification',
-    question: 'What is the "Verified Owner" badge and how is it earned?',
-    answer: 'The Verified Owner badge indicates that our compliance team has verified ownership documents (such as latest electricity bills, property tax receipts, or title deeds) against government land registry records. This assures buyers that they are dealing directly with the legal owner.',
+    question: 'What does the "Documents submitted" tag mean?',
+    answer: 'It means the owner uploaded ownership papers (such as an electricity bill, property tax receipt or sale deed) with the listing. ListMe does not certify ownership, so always verify original documents and the seller\'s identity before any payment.',
   },
   {
     id: 'ver-2',
