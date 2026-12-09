@@ -44,7 +44,9 @@ export async function GET(
 
       if (user && user.id === userId) {
         const metaName = sanitizeInput(String(user.user_metadata?.name || user.user_metadata?.full_name || '')).slice(0, 100) || 'User';
-        const authEmail = user.email ? user.email.toLowerCase() : null;
+        // Only an address Supabase confirmed counts: an unconfirmed sign-up could
+        // otherwise claim someone else's email.
+        const authEmail = user.email && user.email_confirmed_at ? user.email.toLowerCase() : null;
         // Only a phone Supabase itself confirmed counts; user_metadata is user-editable.
         const confirmedPhone = user.phone && user.phone_confirmed_at ? validatePhone(user.phone) : null;
         const phone = confirmedPhone?.valid ? confirmedPhone.normalized : null;

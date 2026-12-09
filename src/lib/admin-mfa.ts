@@ -17,6 +17,8 @@ import { MFA_COOKIE_NAME, verifyMfaCookieToken } from '@/lib/mfa-cookie';
  *     backupCodes,        // HMAC-SHA256 hashes of unused backup codes
  *     pendingSecretEnc,   // set-up started but not confirmed yet
  *     pendingCreatedAt,
+ *     failedCount,        // wrong codes since the last success (durable lockout)
+ *     lockedUntil,        // ISO date: no codes accepted before this time
  *   }
  *
  * roleMetadata also carries `permissions`, so every write here is a
@@ -31,6 +33,46 @@ export interface MfaData {
   backupCodes?: string[];
   pendingSecretEnc?: string;
   pendingCreatedAt?: string;
+  failedCount?: number;
+  lockedUntil?: string;
+}
+
+/**
+ * Durable brute-force guard for 6-digit codes. The in-memory rate limiter is
+ * per serverless instance, so it cannot cap guesses on its own: the count lives
+ * in the database next to the secret. After MFA_MAX_FAILURES wrong codes the
+ * account accepts no code for MFA_LOCK_MINUTES (temporary, never permanent).
+ */
+export const MFA_MAX_FAILURES = 8;
+export const MFA_LOCK_MINUTES = 15;
+
+/** Minutes left on a lockout, or 0 if codes are accepted now. */
+export function mfaLockMinutesLeft(mfa: MfaData, nowMs: number = Date.now()): number {
+  if (!mfa.lockedUntil) return 0;
+  const until = Date.parse(mfa.lockedUntil);
+  if (!Number.isFinite(until) || until <= nowMs) return 0;
+  return Math.ceil((until - nowMs) / 60000);
+}
+
+/** The MfaData to store after a wrong code: counts it and locks at the limit. */
+export function withMfaFailure(mfa: MfaData, nowMs: number = Date.now()): MfaData {
+  const expiredLock = Boolean(mfa.lockedUntil) && mfaLockMinutesLeft(mfa, nowMs) === 0;
+  const failedCount = (expiredLock ? 0 : mfa.failedCount ?? 0) + 1;
+  const next: MfaData = { ...mfa, failedCount };
+  delete next.lockedUntil;
+  if (failedCount >= MFA_MAX_FAILURES) {
+    next.failedCount = 0;
+    next.lockedUntil = new Date(nowMs + MFA_LOCK_MINUTES * 60000).toISOString();
+  }
+  return next;
+}
+
+/** The MfaData to store after a correct code: clears the failure count. */
+export function withMfaSuccess(mfa: MfaData): MfaData {
+  const next: MfaData = { ...mfa };
+  delete next.failedCount;
+  delete next.lockedUntil;
+  return next;
 }
 
 // ---------------------------------------------------------------------------

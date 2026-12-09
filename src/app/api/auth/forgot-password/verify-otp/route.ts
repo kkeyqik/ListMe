@@ -92,7 +92,9 @@ export async function POST(request: NextRequest) {
       data: { attempts: { increment: 1 } },
     });
     if (claimed.count === 0) {
-      await prisma.passwordResetToken.deleteMany({ where: { id: matchingToken.id, usedAt: null } });
+      // Expire rather than delete, so the code still counts towards the
+      // per-account hourly cap in send-otp.
+      await prisma.passwordResetToken.updateMany({ where: { id: matchingToken.id, usedAt: null }, data: { expiresAt: now } });
       return NextResponse.json(
         { message: 'Too many incorrect attempts. Please request a new OTP code.' },
         { status: 400 }

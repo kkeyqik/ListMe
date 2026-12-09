@@ -12,7 +12,10 @@ import {
   generateBackupCodes,
   hashBackupCode,
   loadMfaAdmin,
+  mfaLockMinutesLeft,
   readMfa,
+  withMfaFailure,
+  withMfaSuccess,
   writeMfa,
 } from '@/lib/admin-mfa';
 
@@ -53,8 +56,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const admin = await loadMfaAdmin(userId);
-    if (!admin) {
+    const current = await loadMfaAdmin(userId);
+    if (!current) {
       return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
     }
 
@@ -68,6 +71,36 @@ export async function POST(request: NextRequest) {
     if (typeof rawCode !== 'string' || rawCode.length > 20) return invalid();
     const code = rawCode.trim().replace(/\s/g, '');
 
+    // Durable lockout: the in-memory limits above are per server instance, so
+    // every guess is first counted in the database. Only a claimed attempt is
+    // checked, which keeps parallel requests from guessing uncounted.
+    const currentMfa = readMfa(current.roleMetadata);
+    const lockedMinutes = mfaLockMinutesLeft(currentMfa);
+    if (lockedMinutes > 0) {
+      return NextResponse.json(
+        { message: `Too many wrong codes. Please wait ${lockedMinutes} minute${lockedMinutes === 1 ? '' : 's'} and try again.` },
+        { status: 429, headers: { 'Retry-After': String(lockedMinutes * 60) } },
+      );
+    }
+    const claimedMfa = withMfaFailure(currentMfa);
+    if (!(await writeMfa(userId, current, claimedMfa))) {
+      return NextResponse.json({ message: 'Please try again' }, { status: 409 });
+    }
+    if (claimedMfa.lockedUntil) {
+      await logAdminActivity({
+        adminId: userId,
+        action: `${current.name || 'Admin'}: two-step verification locked for 15 minutes after repeated wrong codes`,
+        entityType: 'ADMIN_MFA',
+        entityId: userId,
+        metadata: { event: 'locked', ip: getClientIp(request) },
+      });
+    }
+
+    // Re-read so the success write below matches the row we just updated.
+    const admin = await loadMfaAdmin(userId);
+    if (!admin) {
+      return NextResponse.json({ message: 'Forbidden' }, { status: 403 });
+    }
     const mfa = readMfa(admin.roleMetadata);
     let backupCodes: string[] | undefined;
     let usedBackupCode = false;
@@ -83,7 +116,7 @@ export async function POST(request: NextRequest) {
         }
         const step = verifyTotp(secret, code, mfa.lastStep);
         if (step === null) return invalid();
-        const ok = await writeMfa(userId, admin, { ...mfa, lastStep: step });
+        const ok = await writeMfa(userId, admin, withMfaSuccess({ ...mfa, lastStep: step }));
         if (!ok) return invalid();
       } else if (BACKUP_CODE_RE.test(code)) {
         const hash = hashBackupCode(code);
@@ -94,7 +127,7 @@ export async function POST(request: NextRequest) {
         });
         if (found === -1) return invalid();
         const remaining = stored.filter((_, i) => i !== found);
-        const ok = await writeMfa(userId, admin, { ...mfa, backupCodes: remaining });
+        const ok = await writeMfa(userId, admin, withMfaSuccess({ ...mfa, backupCodes: remaining }));
         if (!ok) return invalid();
         usedBackupCode = true;
         await logAdminActivity({
