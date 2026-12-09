@@ -850,7 +850,7 @@ export default function NewListing() {
         }
       }
 
-      showToast('Success', 'Listing submitted successfully for moderation', 'success');
+      showToast('Listing submitted', 'Processing now. Your listing will be live within 24 hours.', 'success');
       setSubmitted(true);
       router.push('/dashboard/listings');
     } catch (err) {
