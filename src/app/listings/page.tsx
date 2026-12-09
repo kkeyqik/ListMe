@@ -3,7 +3,7 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Search, MapPin, Building, Bed, Square, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, MapPin, Building, Bed, Square, ChevronLeft, ChevronRight, SlidersHorizontal, X } from 'lucide-react';
 import { Header, Footer } from '@/components/layout';
 import { Card, Badge, Button, Input, Select } from '@/components/ui';
 import { SaveButton } from '@/components/ui/SaveButton';
@@ -62,6 +62,14 @@ function ListingsSearchContent() {
   const [furnishing, setFurnishing] = useState(searchParams.get('furnishing') || 'ALL');
   const [sort, setSort] = useState(searchParams.get('sort') || 'newest');
   const [page, setPage] = useState(parseInt(searchParams.get('page') || '1', 10));
+  const [loadError, setLoadError] = useState(false);
+  // Phones and tablets: the filter panel starts closed so results show first.
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const activeFilterCount = ['type', 'city', 'location', 'query', 'property_type', 'property_types', 'min_price', 'max_price', 'bhk', 'furnishing', 'locality']
+    .filter((key) => {
+      const value = searchParams.get(key);
+      return Boolean(value && value !== 'ALL');
+    }).length;
 
   // Sync state with URL change
   useEffect(() => {
@@ -80,6 +88,7 @@ function ListingsSearchContent() {
   // Construct URL and fetch listings
   const fetchResults = async (signal?: AbortSignal) => {
     setLoading(true);
+    setLoadError(false);
     try {
       // Forward every filter in the URL (locality, possession, area, commercial_trade, ...)
       // so nothing chosen in the search UI is silently dropped.
@@ -121,10 +130,15 @@ function ListingsSearchContent() {
         // Pagination is not a new search.
         if (pageNum === 1) track('search', searchProps);
         if (resultCount === 0) track('search_no_results', searchProps);
+      } else {
+        setListings([]);
+        setTotal(0);
+        setLoadError(true);
       }
     } catch (err: any) {
       if (err?.name !== 'AbortError') {
         console.error('Search fetch error:', err);
+        setLoadError(true);
       }
     } finally {
       setLoading(false);
@@ -191,6 +205,7 @@ function ListingsSearchContent() {
       }
     }
 
+    setFiltersOpen(false);
     router.push(`/listings?${params.toString()}`);
   };
 
@@ -240,8 +255,27 @@ function ListingsSearchContent() {
 
       {/* Main Layout Grid */}
       <div className={styles.layout}>
+        {/* Phones and tablets: show or hide the filter panel */}
+        <button
+          type="button"
+          className={styles.filterToggle}
+          onClick={() => setFiltersOpen((open) => !open)}
+          aria-expanded={filtersOpen}
+          aria-controls="listing-filters"
+        >
+          {filtersOpen ? <X size={18} aria-hidden="true" /> : <SlidersHorizontal size={18} aria-hidden="true" />}
+          <span>{filtersOpen ? 'Hide filters' : 'Filters'}</span>
+          {!filtersOpen && activeFilterCount > 0 && (
+            <span className={styles.filterCount} aria-label={`${activeFilterCount} active`}>{activeFilterCount}</span>
+          )}
+        </button>
+
         {/* Left Side: Filter form */}
-        <aside className={styles.filtersSidebar}>
+        <aside
+          id="listing-filters"
+          className={`${styles.filtersSidebar} ${filtersOpen ? styles.filtersOpen : ''}`}
+          aria-label="Search filters"
+        >
           <div className={styles.filterGroup} style={{ borderBottom: 'none', paddingBottom: 0 }}>
             <Input
               value={searchQuery}
@@ -400,6 +434,15 @@ function ListingsSearchContent() {
             <div style={{ padding: '4rem 0', textAlign: 'center', color: 'var(--color-text-secondary)' }}>
               Loading properties...
             </div>
+          ) : loadError ? (
+            <Card padding="lg" style={{ textAlign: 'center', color: 'var(--color-text-secondary)' }}>
+              <Building size={48} style={{ opacity: 0.3, margin: '0 auto 1rem' }} />
+              <h3>We couldn&apos;t load properties right now</h3>
+              <p style={{ marginBottom: '1rem' }}>Please check your connection and try again.</p>
+              <Button type="button" variant="outline" onClick={() => fetchResults()}>
+                Try again
+              </Button>
+            </Card>
           ) : listings.length === 0 ? (
             <Card padding="lg" style={{ textAlign: 'center', color: 'var(--color-text-secondary)' }}>
               <Building size={48} style={{ opacity: 0.3, margin: '0 auto 1rem' }} />
@@ -492,6 +535,7 @@ function ListingsSearchContent() {
                 disabled={page === 1}
                 variant="outline"
                 size="sm"
+                aria-label="Previous page"
               >
                 <ChevronLeft size={16} />
               </Button>
@@ -503,6 +547,7 @@ function ListingsSearchContent() {
                 disabled={page === totalPages}
                 variant="outline"
                 size="sm"
+                aria-label="Next page"
               >
                 <ChevronRight size={16} />
               </Button>

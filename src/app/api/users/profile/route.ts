@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthenticatedUserId } from '@/lib/server-auth';
 import { createClient } from '@/lib/supabase/server';
+import { getSupabaseUserWithTimeout } from '@/lib/supabase/get-user';
 import { prisma } from '@/lib/prisma';
 import { rateLimit, getRateLimitHeaders } from '@/lib/rate-limiter';
 import { validateName, validatePhone, validateEmail, isPlaceholderEmail } from '@/lib/validation';
@@ -52,8 +53,9 @@ export async function POST(request: NextRequest) {
     // The email comes from the signed-in auth identity, never from the request
     // body alone, so nobody can claim (and lock out) someone else's address.
     const supabase = await createClient();
-    const { data: { user: authUser } } = await supabase.auth.getUser();
-    const authEmail = authUser?.id === userId && authUser.email ? authUser.email.toLowerCase() : null;
+    const authUser = await getSupabaseUserWithTimeout(supabase);
+    const authEmail =
+      authUser?.id === userId && authUser.email && authUser.email_confirmed_at ? authUser.email.toLowerCase() : null;
     if (authEmail && authEmail !== String(email).trim().toLowerCase()) {
       return NextResponse.json(
         { message: 'This email does not match the account you are signed in with' },
