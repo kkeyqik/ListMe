@@ -15,6 +15,7 @@ import {
 import { useToast, Button, Input, Card, Badge, Modal, Select } from '@/components/ui';
 import styles from '../dashboard.module.css';
 import { ownerStatusLabel, ownerStatusVariant, PROCESSING_PROMISE } from '@/lib/listing-status';
+import { formatPlace } from '@/lib/format-place';
 
 const PAGE_SIZE = 50;
 
@@ -241,7 +242,7 @@ export default function MyListings() {
                     <div className={styles.listingMeta}>
                       {listing.bedrooms ? `${listing.bedrooms} BHK · ` : ''} 
                       {listing.carpetArea ? `${listing.carpetArea} sqft · ` : ''} 
-                      {listing.locality}, {listing.city}
+                      {formatPlace(listing.locality, listing.city)}
                     </div>
                   </td>
                   <td className={styles.td}>

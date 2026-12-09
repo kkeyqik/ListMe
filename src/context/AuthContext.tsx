@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { track } from '@/lib/analytics/client';
 import { User } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
 import { signOutFirebase } from '@/lib/firebase/client';
@@ -541,6 +542,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Sign Out — server-side session destruction
   const signOut = async () => {
+    track('logout');
     setLoading(true);
     try {
       // Sign out from Supabase

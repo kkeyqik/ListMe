@@ -53,6 +53,13 @@ export const metadata: Metadata = {
     images: [DEFAULT_OG_IMAGE.url],
   },
   manifest: '/manifest.json',
+  // Search Console / Bing Webmaster ownership checks (set the env vars in Vercel to enable).
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+      ? { 'msvalidate.01': process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
+      : undefined,
+  },
 };
 
 export const viewport: Viewport = {
@@ -64,6 +71,8 @@ export const viewport: Viewport = {
 
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
+import { AnalyticsProvider } from "@/components/analytics/AnalyticsProvider";
+import { ConsentBanner } from "@/components/analytics/ConsentBanner";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
@@ -91,6 +100,7 @@ export default function RootLayout({
             <ToastProvider>
               <MobileMenuProvider>
                 <ErrorMonitor />
+                <AnalyticsProvider />
                 {children}
                 <div className="mobileOnly">
                   <MobileBottomNav />
@@ -102,6 +112,7 @@ export default function RootLayout({
             </SavedListingsProvider>
           </AuthProvider>
         </SettingsProvider>
+        <ConsentBanner />
         <Analytics />
         <SpeedInsights />
       </body>

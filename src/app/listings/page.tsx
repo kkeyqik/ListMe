@@ -7,7 +7,9 @@ import { Search, MapPin, Building, Bed, Square, ChevronLeft, ChevronRight, Slide
 import { Header, Footer } from '@/components/layout';
 import { Card, Badge, Button, Input, Select } from '@/components/ui';
 import { SaveButton } from '@/components/ui/SaveButton';
+import { track } from '@/lib/analytics/client';
 import styles from './listings.module.css';
+import { formatPlace } from '@/lib/format-place';
 
 // Params that must never be forwarded from the public URL to the API
 // (owner/admin modes need auth and would 401/403 for visitors).
@@ -110,6 +112,25 @@ function ListingsSearchContent() {
         setListings(data.listings || []);
         setTotal(data.meta?.total || 0);
         setTotalPages(data.meta?.totalPages || 1);
+        const resultCount = Number(data.meta?.total || 0);
+        const pageNum = Number(params.get('page') || '1');
+        const searchProps = {
+          query: params.get('query') || undefined,
+          city: params.get('city') || undefined,
+          locality: params.get('locality') || undefined,
+          type: params.get('type') || undefined,
+          property_type: params.get('property_type') || undefined,
+          bhk: params.get('bhk') || undefined,
+          min_price: params.get('min_price') ? Number(params.get('min_price')) : undefined,
+          max_price: params.get('max_price') ? Number(params.get('max_price')) : undefined,
+          furnishing: params.get('furnishing') || undefined,
+          sort: params.get('sort') || undefined,
+          page: pageNum,
+          results: resultCount,
+        };
+        // Pagination is not a new search.
+        if (pageNum === 1) track('search', searchProps);
+        if (resultCount === 0) track('search_no_results', searchProps);
       } else {
         setListings([]);
         setTotal(0);
@@ -433,7 +454,11 @@ function ListingsSearchContent() {
             <div className={styles.grid}>
               {listings.map((item, index) => (
                 <div key={item.id} className={styles.cardWrap}>
-                <Link href={`/property/${item.id}`} className={styles.cardLink}>
+                <Link
+                  href={`/property/${item.id}`}
+                  className={styles.cardLink}
+                  onClick={() => track('search_result_click', { listingId: item.id, position: (page - 1) * 12 + index + 1 })}
+                >
                 <Card
                   className={styles.propertyCard}
                   hoverable
@@ -463,7 +488,7 @@ function ListingsSearchContent() {
                     <h3 className={styles.cardTitle}>{item.title}</h3>
                     <div className={styles.cardLocation}>
                       <MapPin size={12} style={{ color: 'var(--color-primary)' }} />
-                      <span>{item.locality}, {item.city}</span>
+                      <span>{formatPlace(item.locality, item.city)}</span>
                     </div>
 
                     <div className={styles.cardSpecs}>

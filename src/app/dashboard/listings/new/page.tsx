@@ -22,6 +22,8 @@ import {
 } from 'lucide-react';
 import { useToast, Button, Input, Card, Select, LocalityAutocomplete, type Place } from '@/components/ui';
 import { useAuth } from '@/context/AuthContext';
+import { track } from '@/lib/analytics/client';
+import { POST_STEPS } from '@/lib/analytics/events';
 import { PhoneVerificationModal } from '@/components/auth/PhoneVerificationModal';
 import {
   uploadListingFile,
@@ -74,6 +76,14 @@ export default function NewListing() {
   const [amenities, setAmenities] = useState<any[]>([]);
   
   const [step, setStep] = useState(1);
+  // Post-property funnel: which step people reach and where they stop.
+  const trackedSteps = useRef<Set<number>>(new Set());
+  useEffect(() => {
+    if (step === 1 && trackedSteps.current.size === 0) track('post_start');
+    if (trackedSteps.current.has(step)) return;
+    trackedSteps.current.add(step);
+    track('post_step_view', { step, step_name: POST_STEPS[step - 1] });
+  }, [step]);
   const [loading, setLoading] = useState(false);
   // Set once POST /api/listings succeeds, so a retry after a failed upload reuses it
   const [createdListingId, setCreatedListingId] = useState<string | null>(null);
@@ -827,6 +837,7 @@ export default function NewListing() {
         const data = await response.json().catch(() => ({}));
 
         if (!response.ok) {
+          track('post_submit_error', { stage: 'create', status: response.status });
           showToast('Error', data.message || 'Failed to submit listing', 'error');
           return;
         }
@@ -839,6 +850,7 @@ export default function NewListing() {
           await uploadListingMedia(listingId, normalizedVideo);
         } catch (uploadErr) {
           console.error('Media upload error:', uploadErr);
+          track('post_submit_error', { stage: 'media' });
           showToast(
             'Upload failed',
             `Your listing was saved, but its media could not be uploaded (${
@@ -850,6 +862,15 @@ export default function NewListing() {
         }
       }
 
+      track('post_submit', {
+        listingId: listingId || undefined,
+        listing_for: formData.listingFor,
+        property_type: formData.propertyType,
+        city: formData.city,
+        photos: selectedPhotos.length,
+        has_video: Boolean(normalizedVideo || selectedVideo),
+        docs: selectedDocs.length,
+      });
       showToast('Listing submitted', 'Processing now. Your listing will be live within 24 hours.', 'success');
       setSubmitted(true);
       router.push('/dashboard/listings');
@@ -870,10 +891,12 @@ export default function NewListing() {
           'Please verify your mobile phone number before proceeding to Step 2.',
           'warning'
         );
+        track('post_step_error', { step, reason: 'phone_not_verified' });
         setVerifyModalOpen(true);
         return;
       }
       if (!formData.title.trim()) {
+        track('post_step_error', { step, reason: 'missing_title' });
         showToast('Required', 'Please enter a title for your listing', 'warning');
         return;
       }
@@ -886,17 +909,20 @@ export default function NewListing() {
         !formData.fullAddress?.trim() && 'full address',
       ].filter(Boolean);
       if (missing.length > 0) {
+        track('post_step_error', { step, reason: 'missing_location' });
         showToast('Required', `Please fill in the ${missing.join(', ')}`, 'warning');
         return;
       }
       const cleanPin = (formData.pinCode || '').replace(/\D/g, '');
       if (!/^[1-9]\d{5}$/.test(cleanPin)) {
+        track('post_step_error', { step, reason: 'invalid_pin' });
         showToast('Invalid PIN Code', 'Please enter a valid 6-digit Indian PIN code (cannot start with 0)', 'warning');
         return;
       }
     }
     if (step === 3) {
       if (!formData.askingPrice) {
+        track('post_step_error', { step, reason: 'missing_price' });
         showToast('Required', 'Please enter asking price', 'warning');
         return;
       }

@@ -10,6 +10,7 @@ import { useToast, Button, Input, OtpInput } from '@/components/ui';
 import { useSettings } from '@/context/SettingsContext';
 import { getFirebaseAuth, isFirebaseConfigured, signOutFirebase } from '@/lib/firebase/client';
 import { RecaptchaVerifier, signInWithPhoneNumber } from 'firebase/auth';
+import { track } from '@/lib/analytics/client';
 import { createClient } from '@/lib/supabase/client';
 import { safeRedirectPath } from '@/lib/safe-redirect';
 import { MIN_PASSWORD_LENGTH } from '@/lib/validation';
@@ -136,6 +137,26 @@ function LoginContent() {
 
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const redirectPath = safeRedirectPath(searchParams.get('redirect'));
+
+  // Sign-in funnel: page seen -> code sent -> signed in (and new accounts).
+  const signedOutOnArrival = useRef<boolean | null>(null);
+  useEffect(() => {
+    if (authLoading || signedOutOnArrival.current !== null) return;
+    signedOutOnArrival.current = !user;
+    if (!user) track('login_view', { redirect: redirectPath.split('?')[0].slice(0, 100) });
+  }, [authLoading, user, redirectPath]);
+
+  useEffect(() => {
+    if (step === 'otp' || step === 'email-otp' || step === 'signup-otp') track('login_otp_sent', { channel: step === 'email-otp' ? 'email' : 'phone' });
+  }, [step]);
+
+  useEffect(() => {
+    if (!user || !profile || signedOutOnArrival.current !== true) return;
+    signedOutOnArrival.current = false;
+    track('login_success', { role: profile.role === 'USER' ? 'user' : 'admin' });
+    const created = Date.parse(profile.createdAt);
+    if (Number.isFinite(created) && Date.now() - created < 10 * 60 * 1000) track('signup_complete', { from: 'login_page' });
+  }, [user, profile]);
 
   // Redirect if already logged in
   useEffect(() => {

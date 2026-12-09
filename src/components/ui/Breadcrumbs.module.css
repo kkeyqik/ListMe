@@ -3,6 +3,12 @@
   overflow-x: auto;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
+  /* Still swipeable on phones, but without a visible scrollbar under the trail */
+  scrollbar-width: none;
+}
+
+.nav::-webkit-scrollbar {
+  display: none;
 }
 
 .list {

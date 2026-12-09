@@ -19,6 +19,7 @@ import {
 import { useToast, Button, Card, Badge, Modal, Input } from '@/components/ui';
 import styles from '../dashboard.module.css';
 import { isSyntheticEmail } from '@/lib/ids';
+import { formatPlace } from '@/lib/format-place';
 
 interface InterestItem {
   id: string;
@@ -297,7 +298,7 @@ export default function Interests() {
                         {item.listing.title}
                       </Link>
                       <div style={{ fontSize: '0.875rem', color: 'var(--color-text-secondary)', marginBottom: '0.75rem' }}>
-                        {item.listing.locality}, {item.listing.city} ·{' '}
+                        {formatPlace(item.listing.locality, item.listing.city)} ·{' '}
                         <strong>{formatPrice(item.listing.askingPrice)}</strong>
                       </div>
 
@@ -433,7 +434,7 @@ export default function Interests() {
             <div className={styles.dealModalSummary}>
               <div className={styles.dealSummaryTitle}>{selectedLead.listing.title}</div>
               <div className={styles.dealSummaryMeta}>
-                {selectedLead.listing.locality}, {selectedLead.listing.city} · Asking Price: <strong>{formatPrice(selectedLead.listing.askingPrice)}</strong>
+                {formatPlace(selectedLead.listing.locality, selectedLead.listing.city)} · Asking Price: <strong>{formatPrice(selectedLead.listing.askingPrice)}</strong>
               </div>
               <div style={{ fontSize: '0.875rem', color: 'var(--color-text-secondary)', marginTop: '0.25rem' }}>
                 Buyer/Seeker: <strong>{selectedLead.user.name || 'Genuine Verified Seeker'}</strong>

@@ -21,7 +21,9 @@ import {
 import { useToast, Button, Card, Badge } from '@/components/ui';
 import styles from '@/app/dashboard/dashboard.module.css';
 import { isSyntheticEmail } from '@/lib/ids';
+import { ListingPerformance } from '@/components/analytics/ListingPerformance';
 import { ownerStatusLabel, ownerStatusVariant, PROCESSING_PROMISE } from '@/lib/listing-status';
+import { formatPlace } from '@/lib/format-place';
 
 interface ListingDetailProps {
   params: Promise<{ id: string }>;
@@ -136,7 +138,7 @@ export default function OwnerListingDetail({ params }: ListingDetailProps) {
           </div>
           <h1 className={styles.welcomeText}>{listing.title}</h1>
           <p className={styles.subText}>
-            {listing.locality}, {listing.city} · {formatPrice(listing.askingPrice)}
+            {formatPlace(listing.locality, listing.city)} · {formatPrice(listing.askingPrice)}
           </p>
         </div>
 
@@ -233,6 +235,8 @@ export default function OwnerListingDetail({ params }: ListingDetailProps) {
           </div>
         </div>
       </div>
+
+      {listing.status === 'ACTIVE' && <ListingPerformance listingId={listingId} />}
 
       {/* Main Grid */}
       <div className={styles.dashboardGrid}>
