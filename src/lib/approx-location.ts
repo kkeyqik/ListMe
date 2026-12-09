@@ -61,3 +61,37 @@ export async function approxListingArea(listing: {
   }
   return null;
 }
+
+/**
+ * Listings saved without a map pin (typed locality, older listings) never show
+ * on the search map. Give them the rounded centre of their locality so they do.
+ * Only fills empty coordinates; an owner's own pin is never replaced.
+ */
+export async function fillMissingListingCoords(ids: string[]): Promise<number> {
+  if (ids.length === 0) return 0;
+  const rows = await prisma.listing.findMany({
+    where: { id: { in: ids.slice(0, 50) }, OR: [{ latitude: null }, { longitude: null }] },
+    select: { id: true, locality: true, city: true },
+  });
+  const cache = new Map<string, { lat: number; lng: number } | null>();
+  let filled = 0;
+  for (const row of rows) {
+    const key = `${row.locality.trim().toLowerCase()}|${row.city.trim().toLowerCase()}`;
+    if (!cache.has(key)) {
+      const area = await approxListingArea({ latitude: null, longitude: null, locality: row.locality, city: row.city });
+      cache.set(key, area ? { lat: area.lat, lng: area.lng } : null);
+    }
+    const point = cache.get(key);
+    if (!point) continue;
+    try {
+      const res = await prisma.listing.updateMany({
+        where: { id: row.id, OR: [{ latitude: null }, { longitude: null }] },
+        data: { latitude: point.lat, longitude: point.lng },
+      });
+      filled += res.count;
+    } catch (err) {
+      console.error('[approx-location] saving coordinates failed:', err instanceof Error ? err.message : err);
+    }
+  }
+  return filled;
+}
