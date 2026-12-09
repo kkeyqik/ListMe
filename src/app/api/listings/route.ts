@@ -9,6 +9,10 @@ import { hasAdminAccess } from '@/lib/admin-permissions';
 import { listingCityWhere } from '@/lib/city-aliases';
 import { validateListingInput, toListingEnum, cleanKeyHighlights } from '@/lib/listing-input';
 import { hasVerifiedMfaCookie, mfaRequiredResponse } from '@/lib/admin-mfa';
+import { approxPoint, isValidIndiaPoint } from '@/lib/approx-location';
+
+// Map view returns pins for many results at once (approximate coordinates only).
+const MAP_MAX_POINTS = 500;
 
 const ADMIN_MAX_LIMIT = 1000;
 // Listing creation is a moderation workload: cap bursts per account.
@@ -261,6 +265,29 @@ export async function GET(request: NextRequest) {
       }
     }
 
+    // Amenities: every selected amenity must be present (amenities=id1,id2)
+    const amenityIds = (searchParams.get('amenities') || '')
+      .split(',')
+      .map((a) => a.trim())
+      .filter((a) => isUuid(a))
+      .slice(0, 20);
+    if (amenityIds.length > 0) {
+      where.AND = [
+        ...(where.AND || []),
+        ...amenityIds.map((amenityId) => ({ amenities: { some: { amenityId } } })),
+      ];
+    }
+
+    // Map area (bbox=south,west,north,east): public search inside the visible map
+    const bboxParts = (searchParams.get('bbox') || '').split(',').map((v) => parseFloat(v));
+    if (bboxParts.length === 4 && bboxParts.every((v) => Number.isFinite(v))) {
+      const [south, west, north, east] = bboxParts;
+      if (south < north && west < east) {
+        where.latitude = { gte: south, lte: north };
+        where.longitude = { gte: west, lte: east };
+      }
+    }
+
     // Pricing filters
     if (minPrice || maxPrice) {
       where.askingPrice = {};
@@ -328,7 +355,7 @@ export async function GET(request: NextRequest) {
     // Owner/admin dashboards and background fetches are not searches.
     // Filled in once the count query below has run (the after() callback runs later).
     let searchResultCount: number | null = null;
-    const hasFilters = !!(type || propertyType || propertyTypes || city || locality || pinCode || minPrice || maxPrice || bhk || furnishing || query || possessionParam);
+    const hasFilters = !!(type || propertyType || propertyTypes || city || locality || pinCode || minPrice || maxPrice || bhk || furnishing || query || possessionParam || amenityIds.length > 0);
     if (hasFilters && !ownerOnly && !adminOnly && !source) {
       // Log after the response is sent so search results aren't delayed.
       after(async () => {
@@ -376,6 +403,35 @@ export async function GET(request: NextRequest) {
     } else if (sortNorm === 'area_desc') {
       // Listings without an area go last instead of first (Postgres DESC = NULLS FIRST)
       orderBy = [{ carpetArea: { sort: 'desc', nulls: 'last' } }, { plotArea: { sort: 'desc', nulls: 'last' } }];
+    }
+
+    // Map view: one pin per listing with a saved location, rounded to ~1 km so
+    // the exact address stays private (same rule as the property page map).
+    if (searchParams.get('view') === 'map' && !ownerOnly && !adminOnly) {
+      const mapWhere = { ...where, latitude: where.latitude ?? { not: null }, longitude: where.longitude ?? { not: null } };
+      const [rows, total, mapped] = await Promise.all([
+        prisma.listing.findMany({
+          where: mapWhere,
+          orderBy,
+          take: MAP_MAX_POINTS,
+          select: {
+            id: true, title: true, listingFor: true, askingPrice: true, locality: true, city: true,
+            bedrooms: true, latitude: true, longitude: true,
+          },
+        }),
+        prisma.listing.count({ where }),
+        prisma.listing.count({ where: mapWhere }),
+      ]);
+      const points = rows
+        .filter((r) => isValidIndiaPoint(r.latitude, r.longitude))
+        .map((r) => {
+          const p = approxPoint(r.latitude as number, r.longitude as number);
+          return {
+            id: r.id, title: r.title, listingFor: r.listingFor, askingPrice: r.askingPrice.toString(),
+            locality: r.locality, city: r.city, bedrooms: r.bedrooms, lat: p.lat, lng: p.lng,
+          };
+        });
+      return NextResponse.json({ points, meta: { total, mapped, truncated: mapped > rows.length } });
     }
 
     // Execute queries in parallel

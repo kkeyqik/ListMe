@@ -3,7 +3,8 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Search, MapPin, Building, Bed, Square, ChevronLeft, ChevronRight, SlidersHorizontal, X } from 'lucide-react';
+import { Search, MapPin, Building, Bed, Square, ChevronLeft, ChevronRight, SlidersHorizontal, X, List as ListIcon, Map as MapIcon } from 'lucide-react';
+import { SearchMapView } from '@/components/search/SearchMapView';
 import { Header, Footer } from '@/components/layout';
 import { Card, Badge, Button, Input, Select } from '@/components/ui';
 import { SaveButton } from '@/components/ui/SaveButton';
@@ -12,10 +13,13 @@ import styles from './listings.module.css';
 
 // Params that must never be forwarded from the public URL to the API
 // (owner/admin modes need auth and would 401/403 for visitors).
-const PRIVATE_API_PARAMS = new Set(['owner', 'admin', 'status', 'limit', 'source']);
+const PRIVATE_API_PARAMS = new Set(['owner', 'admin', 'status', 'limit', 'source', 'view']);
+
+// Amenities shown before "Show all" (by name, matched case-insensitively)
+const POPULAR_AMENITIES = ['lift', 'power backup', 'car parking', 'security', 'gym', 'swimming pool', 'club house', 'park', 'gated community', 'cctv'];
 
 // Params managed by the sidebar form; everything else in the URL is preserved as-is.
-const SIDEBAR_PARAMS = ['type', 'city', 'location', 'query', 'property_type', 'property_types', 'min_price', 'max_price', 'bhk', 'furnishing', 'sort', 'page'];
+const SIDEBAR_PARAMS = ['type', 'city', 'location', 'query', 'property_type', 'property_types', 'min_price', 'max_price', 'bhk', 'furnishing', 'sort', 'page', 'amenities'];
 
 const PROPERTY_TYPE_LABELS: Record<string, string> = {
   APARTMENT: 'Apartment / Flat',
@@ -65,11 +69,31 @@ function ListingsSearchContent() {
   const [loadError, setLoadError] = useState(false);
   // Phones and tablets: the filter panel starts closed so results show first.
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const activeFilterCount = ['type', 'city', 'location', 'query', 'property_type', 'property_types', 'min_price', 'max_price', 'bhk', 'furnishing', 'locality']
+  const activeFilterCount = ['type', 'city', 'location', 'query', 'property_type', 'property_types', 'min_price', 'max_price', 'bhk', 'furnishing', 'locality', 'amenities']
     .filter((key) => {
       const value = searchParams.get(key);
       return Boolean(value && value !== 'ALL');
     }).length;
+  const [selectedAmenities, setSelectedAmenities] = useState<string[]>(
+    (searchParams.get('amenities') || '').split(',').filter(Boolean)
+  );
+  const [amenityOptions, setAmenityOptions] = useState<{ id: string; name: string }[]>([]);
+  const [showAllAmenities, setShowAllAmenities] = useState(false);
+  const viewMode = searchParams.get('view') === 'map' ? 'map' : 'list';
+  const hasMapArea = !!searchParams.get('bbox');
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/amenities')
+      .then((r) => (r.ok ? r.json() : { amenities: [] }))
+      .then((d) => {
+        if (!cancelled) setAmenityOptions((d.amenities || []).map((a: { id: string; name: string }) => ({ id: a.id, name: a.name })));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Sync state with URL change
   useEffect(() => {
@@ -83,6 +107,7 @@ function ListingsSearchContent() {
     setFurnishing(searchParams.get('furnishing') || 'ALL');
     setSort(searchParams.get('sort') || 'newest');
     setPage(parseInt(searchParams.get('page') || '1', 10));
+    setSelectedAmenities((searchParams.get('amenities') || '').split(',').filter(Boolean));
   }, [searchParams]);
 
   // Construct URL and fetch listings
@@ -146,10 +171,60 @@ function ListingsSearchContent() {
   };
 
   useEffect(() => {
+    if (viewMode === 'map') return;
     const controller = new AbortController();
     fetchResults(controller.signal);
     return () => controller.abort();
-  }, [searchParams]);
+  }, [searchParams, viewMode]);
+
+  // Filters for the map: same as the list, without paging.
+  const mapQuery = (() => {
+    const params = new URLSearchParams();
+    searchParams.forEach((value, key) => {
+      if (!value || value === 'ALL' || PRIVATE_API_PARAMS.has(key) || key === 'page') return;
+      if (key === 'location') {
+        if (!searchParams.get('city')) params.set('city', value);
+        return;
+      }
+      params.append(key, value);
+    });
+    return params.toString();
+  })();
+
+  const setView = (next: 'list' | 'map') => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (next === 'map') params.set('view', 'map');
+    else params.delete('view');
+    params.set('page', '1');
+    router.push(`/listings?${params.toString()}`, { scroll: false });
+  };
+
+  const searchMapArea = (b: { south: number; west: number; north: number; east: number }) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set('bbox', [b.south, b.west, b.north, b.east].map((v) => v.toFixed(4)).join(','));
+    params.set('page', '1');
+    router.push(`/listings?${params.toString()}`, { scroll: false });
+  };
+
+  const clearMapArea = () => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete('bbox');
+    params.set('page', '1');
+    router.push(`/listings?${params.toString()}`, { scroll: false });
+  };
+
+  const toggleAmenity = (id: string) => {
+    setSelectedAmenities((prev) => (prev.includes(id) ? prev.filter((a) => a !== id) : [...prev, id]));
+  };
+
+  const visibleAmenities = (() => {
+    if (showAllAmenities) return amenityOptions;
+    const popular = amenityOptions.filter((a) => POPULAR_AMENITIES.includes(a.name.toLowerCase()));
+    const base = popular.length >= 4 ? popular : amenityOptions.slice(0, 10);
+    // Keep any selected amenity visible even when collapsed.
+    const extra = amenityOptions.filter((a) => selectedAmenities.includes(a.id) && !base.includes(a));
+    return [...base, ...extra];
+  })();
 
   // Apply filters by pushing to URL router
   const applyFilters = () => {
@@ -170,6 +245,7 @@ function ListingsSearchContent() {
     if (maxPrice) params.append('max_price', maxPrice);
     if (bhk !== 'ALL') params.append('bhk', bhk);
     if (furnishing !== 'ALL') params.append('furnishing', furnishing);
+    if (selectedAmenities.length > 0) params.append('amenities', selectedAmenities.join(','));
     if (sort) params.append('sort', sort);
     params.append('page', '1'); // reset page on search
 
@@ -399,6 +475,35 @@ function ListingsSearchContent() {
             />
           </div>
 
+          {/* Amenities */}
+          {amenityOptions.length > 0 && (
+            <fieldset className={styles.filterGroup} style={{ border: 'none', margin: 0, padding: 0 }}>
+              <legend className={styles.filterTitle}>Amenities</legend>
+              <div className={styles.amenityList}>
+                {visibleAmenities.map((a) => (
+                  <label key={a.id} className={styles.amenityOption}>
+                    <input
+                      type="checkbox"
+                      checked={selectedAmenities.includes(a.id)}
+                      onChange={() => toggleAmenity(a.id)}
+                    />
+                    <span>{a.name}</span>
+                  </label>
+                ))}
+              </div>
+              {amenityOptions.length > visibleAmenities.length || showAllAmenities ? (
+                <button
+                  type="button"
+                  className={styles.linkButton}
+                  onClick={() => setShowAllAmenities((v) => !v)}
+                  aria-expanded={showAllAmenities}
+                >
+                  {showAllAmenities ? 'Show fewer' : `Show all ${amenityOptions.length}`}
+                </button>
+              ) : null}
+            </fieldset>
+          )}
+
           <Button onClick={applyFilters} variant="primary" fullWidth>
             Apply Filters
           </Button>
@@ -409,7 +514,30 @@ function ListingsSearchContent() {
           {/* Toolbar */}
           <div className={styles.toolbar}>
             <div className={styles.resultsCount}>
-              Showing <strong>{listings.length}</strong> of <strong>{total}</strong> listings
+              {viewMode === 'list' ? (
+                <>Showing <strong>{listings.length}</strong> of <strong>{total}</strong> listings</>
+              ) : (
+                <>Map view</>
+              )}
+            </div>
+
+            <div className={styles.viewToggle} role="group" aria-label="Results view">
+              <button
+                type="button"
+                className={`${styles.viewToggleBtn} ${viewMode === 'list' ? styles.viewToggleActive : ''}`}
+                aria-pressed={viewMode === 'list'}
+                onClick={() => setView('list')}
+              >
+                <ListIcon size={16} aria-hidden="true" /> List
+              </button>
+              <button
+                type="button"
+                className={`${styles.viewToggleBtn} ${viewMode === 'map' ? styles.viewToggleActive : ''}`}
+                aria-pressed={viewMode === 'map'}
+                onClick={() => setView('map')}
+              >
+                <MapIcon size={16} aria-hidden="true" /> Map
+              </button>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -430,7 +558,9 @@ function ListingsSearchContent() {
           </div>
 
           {/* Listings Cards Grid */}
-          {loading ? (
+          {viewMode === 'map' ? (
+            <SearchMapView query={mapQuery} hasArea={hasMapArea} onSearchArea={searchMapArea} onClearArea={clearMapArea} />
+          ) : loading ? (
             <div style={{ padding: '4rem 0', textAlign: 'center', color: 'var(--color-text-secondary)' }}>
               Loading properties...
             </div>
@@ -528,7 +658,14 @@ function ListingsSearchContent() {
           )}
 
           {/* Pagination Toolbar */}
-          {totalPages > 1 && (
+          {viewMode === 'list' && hasMapArea && (
+            <div style={{ display: 'flex', justifyContent: 'center' }}>
+              <button type="button" className={styles.linkButton} onClick={clearMapArea}>
+                Results are limited to a map area. Clear map area
+              </button>
+            </div>
+          )}
+          {viewMode === 'list' && totalPages > 1 && (
             <div className={styles.pagination}>
               <Button
                 onClick={() => handlePageChange(page - 1)}
