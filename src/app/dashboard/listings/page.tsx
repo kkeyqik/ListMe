@@ -15,6 +15,7 @@ import {
 import { useToast, Button, Input, Card, Badge, Modal, Select } from '@/components/ui';
 import styles from '../dashboard.module.css';
 import { ownerStatusLabel, ownerStatusVariant, PROCESSING_PROMISE } from '@/lib/listing-status';
+import { formatPlace } from '@/lib/format-place';
 
 const PAGE_SIZE = 50;
 
@@ -223,7 +224,7 @@ export default function MyListings() {
         </div>
       ) : (
         <div className={styles.tableContainer}>
-          <table className={styles.table}>
+          <table className={`${styles.table} ${styles.cardTable}`}>
             <thead>
               <tr>
                 <th className={styles.th}>Property Details</th>
@@ -241,7 +242,7 @@ export default function MyListings() {
                     <div className={styles.listingMeta}>
                       {listing.bedrooms ? `${listing.bedrooms} BHK · ` : ''} 
                       {listing.carpetArea ? `${listing.carpetArea} sqft · ` : ''} 
-                      {listing.locality}, {listing.city}
+                      {formatPlace(listing.locality, listing.city)}
                     </div>
                   </td>
                   <td className={styles.td}>
@@ -270,8 +271,8 @@ export default function MyListings() {
                       </div>
                     )}
                   </td>
-                  <td className={styles.td} style={{ textAlign: 'right' }}>
-                    <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                  <td className={`${styles.td} ${styles.actionsCell}`}>
+                    <div className={styles.actionsRow}>
                       <Button href={`/dashboard/listings/${listing.id}`} variant="ghost" size="sm" leftIcon={<Eye size={14} />}>
                         View
                       </Button>

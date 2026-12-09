@@ -152,7 +152,7 @@ const MOBILE_USER_TESTIMONIALS = [
 
 const FAQS = [
   {
-    question: "Is listing my property really free on ListMe.com?",
+    question: "Is listing my property really free on ListMe?",
     answer: "Yes, posting your property is 100% free. There are no registration charges, listing fees, or subscription costs. You can upload photos, add listing parameters, and get direct leads without paying a rupee."
   },
   {
@@ -278,7 +278,7 @@ const HouseIllustration = ({ activeTab }: { activeTab: 'sell' | 'rent' | 'pg' })
       
       {/* House Roof & Main Structure */}
       <path d="M88 56 L124 24 L160 56 Z" fill="#0e3860" />
-      <rect x="92" y="56" width="64" height="54" fill="#cbe3f7" />
+      <rect x="92" y="56" width="64" height="54" fill="#d6e0d8" />
       
       {/* Window */}
       <rect x="116" y="64" width="18" height="16" rx="2" fill="#ffffff" />
@@ -456,14 +456,14 @@ const Step1Illustration = () => (
     <line x1="30" y1="52" x2="48" y2="52" stroke="#f59e0b" strokeWidth="2.5" strokeLinecap="round" />
 
     {/* Folded paper curl banner at bottom */}
-    <path d="M44 72 C52 72 64 72 70 72 C74 72 76 70 76 67 C76 64 73 64 68 64 L52 64 C44 64 38 68 44 72 Z" fill="#0078db" />
+    <path d="M44 72 C52 72 64 72 70 72 C74 72 76 70 76 67 C76 64 73 64 68 64 L52 64 C44 64 38 68 44 72 Z" fill="#0A1128" />
     <path d="M54 60 L68 72 L54 72 Z" fill="#0066c0" opacity="0.25" />
 
     {/* Blue circular badge on top right */}
-    <circle cx="60" cy="22" r="13" fill="#0078db" />
+    <circle cx="60" cy="22" r="13" fill="#0A1128" />
     {/* White house icon inside badge */}
     <path d="M60 14.5 L51 21.5 L53 21.5 L53 28.5 L67 28.5 L67 21.5 L69 21.5 Z" fill="#ffffff" />
-    <rect x="58" y="24" width="4" height="4.5" rx="0.5" fill="#0078db" />
+    <rect x="58" y="24" width="4" height="4.5" rx="0.5" fill="#0A1128" />
   </svg>
 );
 
@@ -490,7 +490,7 @@ const Step2Illustration = () => (
 
     {/* Front photo card (vivid blue, tilted +12 deg) */}
     <g transform="rotate(12 52 50)">
-      <rect x="25" y="24" width="48" height="42" rx="4" fill="#0078db" />
+      <rect x="25" y="24" width="48" height="42" rx="4" fill="#0A1128" />
       {/* Sun on top right corner per mockup */}
       <circle cx="59" cy="34" r="3.5" fill="#ffffff" fillOpacity="0.9" />
       {/* Smooth rounded white mountain landscape per mockup */}
@@ -513,18 +513,18 @@ const Step3Illustration = () => (
     <path d="M12 44 C10 24 24 12 50 12 C74 12 88 24 86 48 C84 70 72 84 46 84 C20 84 14 64 12 44 Z" fill="#eef6fc" />
     
     {/* Small blue spire on roof apex per mockup */}
-    <rect x="46.5" y="16" width="3" height="6" rx="1" fill="#0078db" />
+    <rect x="46.5" y="16" width="3" height="6" rx="1" fill="#0A1128" />
 
     {/* Blue eaves / roof outer trim */}
-    <path d="M48 21 L18 43 L23 46 L48 27 L73 46 L78 43 Z" fill="#0078db" />
+    <path d="M48 21 L18 43 L23 46 L48 27 L73 46 L78 43 Z" fill="#0A1128" />
     
     {/* Orange roof triangle */}
     <polygon points="48,24 25,42 71,42" fill="#f97316" />
     <polygon points="48,25 29,40 67,40" fill="#fb923c" />
 
     {/* House walls & side pillars */}
-    <rect x="26" y="42" width="13" height="32" rx="2" fill="#cbe3f7" />
-    <rect x="57" y="42" width="13" height="32" rx="2" fill="#cbe3f7" />
+    <rect x="26" y="42" width="13" height="32" rx="2" fill="#d6e0d8" />
+    <rect x="57" y="42" width="13" height="32" rx="2" fill="#d6e0d8" />
 
     {/* Center doorway with Rupee symbol */}
     <text 
@@ -532,7 +532,7 @@ const Step3Illustration = () => (
       y="60" 
       textAnchor="middle" 
       dominantBaseline="central" 
-      fill="#0078db" 
+      fill="#0A1128" 
       fontSize="16" 
       fontWeight="bold" 
       fontFamily="system-ui, -apple-system, sans-serif"
@@ -556,8 +556,8 @@ const ConnectorCurveLeft = () => (
 
 const TrustHouseIcon = () => (
   <svg width="40" height="40" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <rect x="23.5" y="8" width="3.5" height="8" rx="0.75" fill="#0078db" />
-    <path d="M18 5L5 17H9V29.5C9 30.33 9.67 31 10.5 31H25.5C26.33 31 27 30.33 27 29.5V17H31L18 5Z" fill="#0078db" />
+    <rect x="23.5" y="8" width="3.5" height="8" rx="0.75" fill="#0A1128" />
+    <path d="M18 5L5 17H9V29.5C9 30.33 9.67 31 10.5 31H25.5C26.33 31 27 30.33 27 29.5V17H31L18 5Z" fill="#0A1128" />
     <path d="M15 31V21C15 19.34 16.34 18 18 18C19.66 18 21 19.34 21 21V31H15Z" fill="#ffffff" />
     <path d="M18 7L8 16.5H11L18 10L25 16.5H28L18 7Z" fill="#60a5fa" opacity="0.9" />
   </svg>
@@ -565,19 +565,19 @@ const TrustHouseIcon = () => (
 
 const TrustSearchIcon = () => (
   <svg width="40" height="40" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <circle cx="15.5" cy="15.5" r="11" fill="#e7f5ff" stroke="#0078db" strokeWidth="2.5" />
-    <path d="M15.5 10L10.5 14.5H12.5V19.5H18.5V14.5H20.5L15.5 10Z" fill="#0078db" />
-    <rect x="14.5" y="16" width="2" height="3.5" fill="#e7f5ff" />
-    <path d="M24 24L30.5 30.5" stroke="#0078db" strokeWidth="3" strokeLinecap="round" />
+    <circle cx="15.5" cy="15.5" r="11" fill="#eef2ef" stroke="#0A1128" strokeWidth="2.5" />
+    <path d="M15.5 10L10.5 14.5H12.5V19.5H18.5V14.5H20.5L15.5 10Z" fill="#0A1128" />
+    <rect x="14.5" y="16" width="2" height="3.5" fill="#eef2ef" />
+    <path d="M24 24L30.5 30.5" stroke="#0A1128" strokeWidth="3" strokeLinecap="round" />
   </svg>
 );
 
 const TrustUserIcon = () => (
   <svg width="40" height="40" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <circle cx="14" cy="10" r="5" fill="#0078db" />
-    <path d="M6 26C6 21.58 9.58 18 14 18C16.3 18 18.36 18.97 19.8 20.52C19.29 21.49 19 22.59 19 23.75V26H6Z" fill="#0078db" />
-    <rect x="19.5" y="19.5" width="12" height="11" rx="2" fill="#e7f5ff" stroke="#0078db" strokeWidth="1.5" />
-    <path d="M25.5 21L22 24H23.5V28H27.5V24H29L25.5 21Z" fill="#0078db" />
+    <circle cx="14" cy="10" r="5" fill="#0A1128" />
+    <path d="M6 26C6 21.58 9.58 18 14 18C16.3 18 18.36 18.97 19.8 20.52C19.29 21.49 19 22.59 19 23.75V26H6Z" fill="#0A1128" />
+    <rect x="19.5" y="19.5" width="12" height="11" rx="2" fill="#eef2ef" stroke="#0A1128" strokeWidth="1.5" />
+    <path d="M25.5 21L22 24H23.5V28H27.5V24H29L25.5 21Z" fill="#0A1128" />
   </svg>
 );
 
@@ -585,8 +585,8 @@ const TrustUserIcon = () => (
 const FlatCategoryIcon = () => (
   <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <circle cx="22" cy="22" r="22" fill="#eff6ff" />
-    <rect x="14" y="11" width="16" height="23" rx="1.5" fill="#cbe3f7" stroke="#0078db" strokeWidth="1.2" />
-    <rect x="13" y="10" width="18" height="2.5" rx="1" fill="#0078db" />
+    <rect x="14" y="11" width="16" height="23" rx="1.5" fill="#d6e0d8" stroke="#0A1128" strokeWidth="1.2" />
+    <rect x="13" y="10" width="18" height="2.5" rx="1" fill="#0A1128" />
     <rect x="16.5" y="14.5" width="3" height="3" rx="0.5" fill="#ffffff" />
     <rect x="21" y="14.5" width="3" height="3" rx="0.5" fill="#ffffff" />
     <rect x="25" y="14.5" width="3" height="3" rx="0.5" fill="#ffffff" />
@@ -596,18 +596,18 @@ const FlatCategoryIcon = () => (
     <rect x="16.5" y="23.5" width="3" height="3" rx="0.5" fill="#ffffff" />
     <rect x="21" y="23.5" width="3" height="3" rx="0.5" fill="#ffffff" />
     <rect x="25" y="23.5" width="3" height="3" rx="0.5" fill="#ffffff" />
-    <rect x="20" y="28.5" width="4" height="5.5" rx="0.75" fill="#0078db" />
+    <rect x="20" y="28.5" width="4" height="5.5" rx="0.75" fill="#0A1128" />
   </svg>
 );
 
 const HouseCategoryIcon = () => (
   <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <circle cx="22" cy="22" r="22" fill="#eff6ff" />
-    <path d="M22 13L11 22H14.5V31H29.5V22H33L22 13Z" fill="#cbe3f7" stroke="#0078db" strokeWidth="1.2" />
-    <path d="M22 14L12 22.5H15.5L22 17L28.5 22.5H32L22 14Z" fill="#0078db" />
-    <path d="M19.5 31V25C19.5 23.62 20.62 22.5 22 22.5C23.38 22.5 24.5 23.62 24.5 25V31H19.5Z" fill="#0078db" />
-    <rect x="16" y="24" width="2.5" height="3" rx="0.5" fill="#0078db" opacity="0.6" />
-    <rect x="25.5" y="24" width="2.5" height="3" rx="0.5" fill="#0078db" opacity="0.6" />
+    <path d="M22 13L11 22H14.5V31H29.5V22H33L22 13Z" fill="#d6e0d8" stroke="#0A1128" strokeWidth="1.2" />
+    <path d="M22 14L12 22.5H15.5L22 17L28.5 22.5H32L22 14Z" fill="#0A1128" />
+    <path d="M19.5 31V25C19.5 23.62 20.62 22.5 22 22.5C23.38 22.5 24.5 23.62 24.5 25V31H19.5Z" fill="#0A1128" />
+    <rect x="16" y="24" width="2.5" height="3" rx="0.5" fill="#0A1128" opacity="0.6" />
+    <rect x="25.5" y="24" width="2.5" height="3" rx="0.5" fill="#0A1128" opacity="0.6" />
   </svg>
 );
 
@@ -617,10 +617,10 @@ const PlotCategoryIcon = () => (
     <ellipse cx="22" cy="29" rx="14" ry="5.5" fill="#fed7aa" opacity="0.7" />
     <rect x="29" y="22" width="2" height="7" fill="#b45309" rx="0.5" />
     <circle cx="30" cy="20" r="4.5" fill="#f59e0b" opacity="0.85" />
-    <path d="M12 24H27M12 27H27" stroke="#0078db" strokeWidth="1.5" strokeLinecap="round" />
-    <rect x="14" y="22" width="2" height="8" rx="0.5" fill="#0078db" />
-    <rect x="20" y="22" width="2" height="8" rx="0.5" fill="#0078db" />
-    <rect x="25" y="22" width="2" height="8" rx="0.5" fill="#0078db" />
+    <path d="M12 24H27M12 27H27" stroke="#0A1128" strokeWidth="1.5" strokeLinecap="round" />
+    <rect x="14" y="22" width="2" height="8" rx="0.5" fill="#0A1128" />
+    <rect x="20" y="22" width="2" height="8" rx="0.5" fill="#0A1128" />
+    <rect x="25" y="22" width="2" height="8" rx="0.5" fill="#0A1128" />
   </svg>
 );
 
@@ -629,7 +629,7 @@ const OfficeCategoryIcon = () => (
     <circle cx="22" cy="22" r="22" fill="#eff6ff" />
     <rect x="12" y="22" width="6" height="11" rx="1" fill="#fed7aa" opacity="0.8" />
     <rect x="28" y="19" width="5" height="14" rx="1" fill="#fed7aa" opacity="0.8" />
-    <rect x="18" y="12" width="10" height="21" rx="1.5" fill="#0078db" />
+    <rect x="18" y="12" width="10" height="21" rx="1.5" fill="#0A1128" />
     <rect x="20" y="14" width="6" height="17" rx="1" fill="#60a5fa" opacity="0.9" />
     <line x1="20" y1="18" x2="26" y2="18" stroke="#ffffff" strokeWidth="0.75" />
     <line x1="20" y1="22" x2="26" y2="22" stroke="#ffffff" strokeWidth="0.75" />
@@ -1374,7 +1374,7 @@ export default function PostPropertyPage() {
               {/* Left Side Info */}
               <div className={styles.heroLeft}>
                 <h1 className={styles.headline}>
-                  Sell or Rent Property online faster with <span className={styles.headlineHighlight}>ListMe.com</span>
+                  Sell or Rent Property online faster with <span className={styles.headlineHighlight}>ListMe</span>
                 </h1>
                 
                 <div className={styles.checklist}>
@@ -2351,7 +2351,8 @@ export default function PostPropertyPage() {
                     key={index} 
                     className={`${styles.faqItem} ${isOpen ? styles.faqItemActive : ''}`}
                   >
-                    <button 
+                    <button
+                      type="button"
                       className={styles.faqHeader}
                       onClick={() => toggleFaq(index)}
                       aria-expanded={isOpen}
@@ -2439,7 +2440,7 @@ export default function PostPropertyPage() {
           aria-label="Scroll back to top"
         >
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-            <path d="M9 14V4M9 4L5 8M9 4L13 8" stroke="#0078db" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M9 14V4M9 4L5 8M9 4L13 8" stroke="#0A1128" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
         </button>
       )}

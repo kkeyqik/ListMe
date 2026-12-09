@@ -10,6 +10,7 @@ import { Card, Badge, Button, Input, Select } from '@/components/ui';
 import { SaveButton } from '@/components/ui/SaveButton';
 import { track } from '@/lib/analytics/client';
 import styles from './listings.module.css';
+import { formatPlace } from '@/lib/format-place';
 
 // Params that must never be forwarded from the public URL to the API
 // (owner/admin modes need auth and would 401/403 for visitors).
@@ -617,7 +618,7 @@ function ListingsSearchContent() {
                     <h3 className={styles.cardTitle}>{item.title}</h3>
                     <div className={styles.cardLocation}>
                       <MapPin size={12} style={{ color: 'var(--color-primary)' }} />
-                      <span>{item.locality}, {item.city}</span>
+                      <span>{formatPlace(item.locality, item.city)}</span>
                     </div>
 
                     <div className={styles.cardSpecs}>

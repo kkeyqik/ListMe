@@ -33,6 +33,7 @@ const MOBILE_LOCALITIES = [
 import { useMobileMenu } from '@/context/MobileMenuContext';
 import { useSettings } from '@/context/SettingsContext';
 import { useToast } from '@/components/ui';
+import { formatPlace } from '@/lib/format-place';
 
 
 interface ListingItem {
@@ -345,7 +346,7 @@ export const MobileHome: React.FC = () => {
                 </div>
                 <div className={styles.propertyInfo}>
                   <h3 className={styles.propertyTitle}>{property.title}</h3>
-                  <span className={styles.propertyMeta}>{property.locality}, {property.city}</span>
+                  <span className={styles.propertyMeta}>{formatPlace(property.locality, property.city)}</span>
                   <div className={styles.propertyFooter}>
                     {property.bedrooms ? `${property.bedrooms} BHK • ` : ''}
                     {property.carpetArea

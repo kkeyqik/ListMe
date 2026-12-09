@@ -67,15 +67,15 @@
 
 /* Active State matching reference mockup */
 .active {
-  background-color: #e9f3fc;
-  color: #0078db;
+  background-color: #eef2ef;
+  color: var(--color-navy);
 }
 
 .active .icon {
-  color: #0078db;
+  color: var(--color-navy);
 }
 
 .active .label {
-  color: #0078db;
+  color: var(--color-navy);
   font-weight: 700;
 }

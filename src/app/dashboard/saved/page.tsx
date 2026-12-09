@@ -8,6 +8,7 @@ import { SaveButton } from '@/components/ui/SaveButton';
 import { useSavedListings } from '@/context/SavedListingsContext';
 import styles from '../dashboard.module.css';
 import cardStyles from '../../listings/listings.module.css';
+import { formatPlace } from '@/lib/format-place';
 
 interface SavedListing {
   id: string;
@@ -112,7 +113,7 @@ export default function SavedPropertiesPage() {
                     <h3 className={cardStyles.cardTitle}>{item.title}</h3>
                     <div className={cardStyles.cardLocation}>
                       <MapPin size={12} style={{ color: 'var(--color-primary)' }} />
-                      <span>{item.locality}, {item.city}</span>
+                      <span>{formatPlace(item.locality, item.city)}</span>
                     </div>
                     {(item.bedrooms || item.carpetArea) && (
                       <div className={cardStyles.cardSpecs}>

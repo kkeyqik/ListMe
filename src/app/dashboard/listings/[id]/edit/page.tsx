@@ -1963,7 +1963,7 @@ export default function EditListing({ params }: EditListingProps) {
                     </div>
                   )}
                   <span style={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)', marginTop: '4px', display: 'block' }}>
-                    Upload a video tour recorded on your phone or camera to attract 3x more buyer inquiries.
+                    Upload a video tour recorded on your phone or camera so buyers can see the property before they call.
                   </span>
                 </>
               ) : (
@@ -2103,7 +2103,7 @@ export default function EditListing({ params }: EditListingProps) {
           )}
 
           {step < 5 ? (
-            <Button type="button" variant="primary" onClick={nextStep} rightIcon={<ArrowRight size={16} />} style={{ marginLeft: 'auto' }}>
+            <Button type="button" variant="primary" onClick={nextStep} rightIcon={<ArrowRight size={16} />} style={{ marginLeft: 'auto', whiteSpace: 'nowrap' }}>
               Next Step
             </Button>
           ) : (

@@ -155,7 +155,7 @@
 
 .viewLink {
   font-size: 0.8125rem;
-  color: #0078db;
+  color: var(--color-navy);
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -762,9 +762,9 @@
   gap: 0.35rem;
   padding: 0.35rem 0.875rem;
   border-radius: 9999px;
-  border: 1.5px solid #0078db;
+  border: 1.5px solid var(--color-navy);
   background-color: #ffffff;
-  color: #0078db;
+  color: var(--color-navy);
   font-family: var(--font-heading);
   font-size: 0.8125rem;
   font-weight: 700;
@@ -788,7 +788,7 @@
 }
 
 .exportPillBtn:hover {
-  background-color: #eaf4ff;
+  background-color: #eef2ef;
 }
 
 .exportPillBtn:active {
@@ -834,7 +834,7 @@
 }
 
 .mobileSearchInput:focus {
-  border-color: #0078db;
+  border-color: var(--color-navy);
   box-shadow: 0 0 0 3px rgba(0, 120, 219, 0.12);
 }
 
@@ -930,12 +930,12 @@
 }
 
 .pillSelect:focus {
-  border-color: #0078db;
+  border-color: var(--color-navy);
 }
 
 .dateRangeActivePill {
-  border-color: #0078db !important;
-  color: #0078db !important;
+  border-color: var(--color-navy) !important;
+  color: var(--color-navy) !important;
   font-weight: 700 !important;
   background-color: #f0f7ff !important;
 }
@@ -1432,18 +1432,18 @@
 
 .thumbActionBtn:focus-visible {
   outline: none;
-  border-color: #0078db;
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #0078db;
+  border-color: var(--color-navy);
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--color-navy);
   z-index: 2;
 }
 
 .thumbViewBtn {
-  color: #0078db;
+  color: var(--color-navy);
 }
 
 .thumbViewBtn:hover {
-  background-color: #eaf4ff;
-  border-color: #0078db;
+  background-color: #eef2ef;
+  border-color: var(--color-navy);
 }
 
 .thumbViewBtn:active {
@@ -1591,7 +1591,7 @@
   min-width: 0;
   height: 44px;
   min-height: 44px;
-  background-color: #0078db;
+  background-color: var(--color-navy);
   border: none;
   color: #ffffff;
   border-radius: 10px;
@@ -1801,7 +1801,7 @@
   gap: 4px;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: #0078db;
+  color: var(--color-navy);
   text-decoration: underline;
   text-underline-offset: 2px;
   white-space: nowrap;
@@ -1914,9 +1914,9 @@
   min-width: 0;
   height: 44px;
   min-height: 44px;
-  border: 1.5px solid #0078db;
+  border: 1.5px solid var(--color-navy);
   background-color: #f0f7ff;
-  color: #0078db;
+  color: var(--color-navy);
   font-family: var(--font-body);
   font-size: 0.84rem;
   font-weight: 700;

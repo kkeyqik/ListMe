@@ -57,6 +57,7 @@ import { SaveButton } from '@/components/ui/SaveButton';
 import { ShareButton } from '@/components/property/ShareButton';
 import { SimilarAndArea } from '@/components/property/SimilarAndArea';
 import styles from '../property.module.css';
+import { formatPlace } from '@/lib/format-place';
 
 interface PropertyClientProps {
   listingId: string;
@@ -741,7 +742,7 @@ export default function PropertyClient({ listingId, initialListing, breadcrumbs 
               <h1 className={styles.title}>{listing.title}</h1>
               <div className={styles.cardLocation}>
                 <MapPin size={16} style={{ color: 'var(--color-primary)' }} />
-                <span className={styles.location}>{listing.locality}, {listing.city} - {listing.pinCode}</span>
+                <span className={styles.location}>{formatPlace(listing.locality, listing.city)} - {listing.pinCode}</span>
               </div>
             </div>
 
@@ -754,7 +755,7 @@ export default function PropertyClient({ listingId, initialListing, breadcrumbs 
                   </div>
                   <div>
                     <div className={styles.trustMainTitle}>
-                      '100% Direct from Property Owner'
+                      100% Direct from Property Owner
                     </div>
                     <div className={styles.trustSubTitle}>Zero Brokerage • Zero Middlemen • Direct Connection</div>
                   </div>

@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic';
 import { MapPin, Bed, Square, Building } from 'lucide-react';
 import { track } from '@/lib/analytics/client';
 import styles from './PropertyExtras.module.css';
+import { formatPlace } from '@/lib/format-place';
 
 const LeafletMap = dynamic(() => import('@/components/map/LeafletMap').then((m) => m.LeafletMap), {
   ssr: false,
@@ -79,7 +80,7 @@ export function PropertyAreaMap({ area, locality, city }: { area: Area | null; l
     <section className={styles.section} aria-labelledby="area-map-title">
       <h2 id="area-map-title" className={styles.sectionTitle}>Location</h2>
       <p className={styles.sectionSub}>
-        <MapPin size={14} aria-hidden="true" /> Approximate area in {locality}, {city}. The exact address is shared once you tap I&apos;m Interested.
+        <MapPin size={14} aria-hidden="true" /> Approximate area in {formatPlace(locality, city)}. The exact address is shared once you tap I&apos;m Interested.
       </p>
       <div className={styles.mapBox}>
         <LeafletMap area={{ lat: area.lat, lng: area.lng, radiusM: area.source === 'listing' ? 600 : 1200 }} ariaLabel={`Map of the area around ${locality}, ${city}`} />
@@ -116,7 +117,7 @@ export function SimilarListings({ listings }: { listings: SimilarListing[] }) {
                 <div className={styles.similarBody}>
                   <span className={styles.similarTitle}>{l.title}</span>
                   <span className={styles.similarMeta}>
-                    <MapPin size={12} aria-hidden="true" /> {l.locality}, {l.city}
+                    <MapPin size={12} aria-hidden="true" /> {formatPlace(l.locality, l.city)}
                   </span>
                   <span className={styles.similarMeta}>
                     {l.bedrooms ? (<><Bed size={12} aria-hidden="true" /> {l.bedrooms} BHK&nbsp;&nbsp;</>) : null}
