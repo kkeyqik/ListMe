@@ -220,32 +220,32 @@ export const Footer: React.FC = () => {
             <h4 className={styles.heading}>Popular Locations</h4>
             <ul className={styles.linksList}>
               <li>
-                <Link href="/listings?location=bangalore" className={styles.link}>
+                <Link href="/properties/sale/bangalore" className={styles.link}>
                   Bangalore
                 </Link>
               </li>
               <li>
-                <Link href="/listings?location=hyderabad" className={styles.link}>
+                <Link href="/properties/sale/hyderabad" className={styles.link}>
                   Hyderabad
                 </Link>
               </li>
               <li>
-                <Link href="/listings?location=mumbai" className={styles.link}>
+                <Link href="/properties/sale/mumbai" className={styles.link}>
                   Mumbai
                 </Link>
               </li>
               <li>
-                <Link href="/listings?location=pune" className={styles.link}>
+                <Link href="/properties/sale/pune" className={styles.link}>
                   Pune
                 </Link>
               </li>
               <li>
-                <Link href="/listings?location=chennai" className={styles.link}>
+                <Link href="/properties/sale/chennai" className={styles.link}>
                   Chennai
                 </Link>
               </li>
               <li>
-                <Link href="/listings?location=delhi" className={styles.link}>
+                <Link href="/properties/sale/delhi-ncr" className={styles.link}>
                   Delhi
                 </Link>
               </li>

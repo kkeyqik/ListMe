@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 import { prisma } from '@/lib/prisma';
 import { SITE_URL } from '@/lib/site-url';
+import { cityPagePath, liveLocations } from '@/lib/seo-pages';
 
 // Regenerate hourly so newly approved listings appear without a redeploy
 // (sitemap.ts is otherwise cached at build time).
@@ -44,12 +45,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     listingUrls = [];
   }
 
+  // City and locality landing pages (only places with live listings).
+  let locationUrls: MetadataRoute.Sitemap = [];
+  try {
+    const rows = await liveLocations();
+    const seen = new Set<string>();
+    for (const r of rows) {
+      const deal = r.listingFor === 'RENT' ? 'rent' : 'sale';
+      for (const path of [cityPagePath(deal, r.city), cityPagePath(deal, r.city, r.locality)]) {
+        if (seen.has(path)) continue;
+        seen.add(path);
+        locationUrls.push({ url: `${SITE_URL}${path}`, changeFrequency: 'daily', priority: path.split('/').length > 4 ? 0.6 : 0.75 });
+      }
+    }
+  } catch {
+    locationUrls = [];
+  }
+
   return [
     ...STATIC_PAGES.map((p) => ({
       url: `${SITE_URL}${p.path}`,
       changeFrequency: p.changeFrequency,
       priority: p.priority,
     })),
+    ...locationUrls,
     ...listingUrls,
   ];
 }
