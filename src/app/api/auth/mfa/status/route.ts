@@ -1,3 +1,4 @@
+import { isAdminMfaDisabled } from '@/lib/mfa-cookie';
 import { NextResponse } from 'next/server';
 import { getAuthenticatedUserId } from '@/lib/server-auth';
 import { hasVerifiedMfaCookie, isMfaEnrolled, loadMfaAdmin } from '@/lib/admin-mfa';
@@ -21,7 +22,7 @@ export async function GET() {
     }
 
     const enrolled = isMfaEnrolled(admin.roleMetadata);
-    const verified = enrolled && (await hasVerifiedMfaCookie(userId));
+    const verified = isAdminMfaDisabled() || (enrolled && (await hasVerifiedMfaCookie(userId)));
     return NextResponse.json(
       { enrolled, verified },
       { headers: { 'Cache-Control': 'no-store' } },
