@@ -440,7 +440,7 @@
 }
 
 .rateBtn:hover {
-  background-color: #2b6cb0;
+  background-color: var(--color-navy);
 }
 
 .rateBtn:focus-visible {

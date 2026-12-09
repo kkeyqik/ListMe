@@ -2,11 +2,25 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { Menu, Home } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { DashboardSidebar } from '@/components/layout';
 import styles from './layout.module.css';
+
+// Browser tab titles for dashboard pages (they are client pages without their own metadata).
+function dashboardTitle(pathname: string): string {
+  if (pathname === '/dashboard') return 'Dashboard';
+  if (pathname === '/dashboard/listings/new') return 'Post a Property';
+  if (/^\/dashboard\/listings\/[^/]+\/edit$/.test(pathname)) return 'Edit Listing';
+  if (/^\/dashboard\/listings\/[^/]+$/.test(pathname)) return 'Listing Details';
+  if (pathname.startsWith('/dashboard/listings')) return 'My Properties';
+  if (pathname.startsWith('/dashboard/interests')) return 'Enquiries';
+  if (pathname.startsWith('/dashboard/saved')) return 'Saved Properties';
+  if (pathname.startsWith('/dashboard/notifications')) return 'Notifications';
+  if (pathname.startsWith('/dashboard/profile')) return 'Profile Settings';
+  return 'Dashboard';
+}
 
 export default function DashboardLayout({
   children,
@@ -15,7 +29,13 @@ export default function DashboardLayout({
 }) {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const pathname = usePathname() || '/dashboard';
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  // Tab title per dashboard page (these client pages have no metadata of their own).
+  useEffect(() => {
+    document.title = `${dashboardTitle(pathname)} | ListMe`;
+  }, [pathname]);
 
   // Client-side authentication check
   useEffect(() => {
