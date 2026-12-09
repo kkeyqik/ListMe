@@ -148,7 +148,7 @@
     font-size: clamp(0.8125rem, 3.5vw, 0.9375rem);
     font-weight: 600;
     color: #ffffff;
-    background: #1969c7;
+    background: #24365c;
     border: none;
     cursor: pointer;
     display: flex;
@@ -170,6 +170,10 @@
 
   .mobileTabLeft {
     border-top-left-radius: 8px;
+  }
+
+  .mobileTabCenter {
+    border-radius: 0;
   }
 
   .mobileTabRight {
