@@ -486,7 +486,7 @@
   }
 
   .ppHeader {
-    background: #0d599c;
+    background: var(--color-navy);
     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     padding: calc(0.75rem + env(safe-area-inset-top, 0px)) 1rem 0.75rem 1rem;
     box-shadow: none;

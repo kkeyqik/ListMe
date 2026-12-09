@@ -51,7 +51,7 @@
   gap: 0.45rem;
   text-decoration: none;
   user-select: none;
-  color: #0078db;
+  color: var(--color-navy);
   touch-action: manipulation;
   min-height: 44px;
   flex-shrink: 0;
@@ -64,19 +64,19 @@
 }
 
 .mobileLogo:focus-visible {
-  outline: 2px solid #0078db;
+  outline: 2px solid var(--color-navy);
   outline-offset: 3px;
   border-radius: 4px;
 }
 
 .mobileLogoIcon {
-  color: #0078db;
+  color: var(--color-navy);
   stroke-width: 2.2px;
   flex-shrink: 0;
 }
 
 .mobileLogoText {
-  color: #0078db;
+  color: var(--color-navy);
   font-weight: 800;
   font-size: 1.5rem;
   letter-spacing: -0.03em;
@@ -92,7 +92,7 @@
   box-sizing: border-box;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: #3182ce;
+  color: var(--color-navy);
   display: flex;
   align-items: center;
   gap: 0.375rem;
@@ -117,7 +117,7 @@
 }
 
 .mobilePostPropertyBtn:focus-visible {
-  outline: 2px solid #3182ce;
+  outline: 2px solid var(--color-navy);
   outline-offset: 2px;
 }
 
@@ -207,7 +207,7 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background-color: #eff6ff;
+  background-color: #eef2ef;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -307,7 +307,7 @@
 }
 
 .searchWrapper:focus-visible {
-  outline: 2px solid #0078db;
+  outline: 2px solid var(--color-navy);
   outline-offset: 2px;
 }
 
@@ -318,7 +318,7 @@
 }
 
 .searchWrapper:active .searchIcon {
-  color: #0078db;
+  color: var(--color-navy);
 }
 
 .searchInputPlaceholder {
@@ -705,7 +705,7 @@
 }
 
 .filterPillIcon {
-  color: #3182ce;
+  color: var(--color-navy);
 }
 
 .filterPillTitle {
@@ -759,7 +759,7 @@
 }
 
 .bannerBtn {
-  background: #3182ce;
+  background: var(--color-navy);
   color: white;
   border: none;
   padding: 0.5rem 1rem;

@@ -322,7 +322,7 @@
 .blueLogoSquare {
   width: 48px;
   height: 48px;
-  background-color: #3b82f6;
+  background-color: var(--color-navy);
   border-radius: 12px;
   display: flex;
   align-items: center;
@@ -357,7 +357,7 @@
 .changeBtn {
   background: none;
   border: none;
-  color: #3b82f6;
+  color: var(--color-navy);
   font-weight: 600;
   font-size: 0.9375rem;
   cursor: pointer;
@@ -387,7 +387,7 @@
 .resendTextBtn {
   background: none;
   border: none;
-  color: #3b82f6;
+  color: var(--color-navy);
   font-family: var(--font-body);
   font-size: 0.875rem;
   font-weight: 600;
@@ -423,7 +423,7 @@
 }
 
 .customInputContainer:focus-within {
-  border-color: #3b82f6;
+  border-color: var(--color-navy);
   box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
 }
 

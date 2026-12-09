@@ -131,7 +131,7 @@
 }
 
 .adminMobileLogoIcon {
-  color: #0078db;
+  color: var(--color-navy);
   stroke-width: 2.2px;
   flex-shrink: 0;
 }
@@ -141,7 +141,7 @@
   font-size: 1.35rem;
   font-weight: 800;
   letter-spacing: -0.03em;
-  color: #0078db;
+  color: var(--color-navy);
   line-height: 1;
 }
 
@@ -172,8 +172,8 @@
   height: 38px;
   position: relative;
   border-radius: 50%;
-  background-color: #eaf4ff;
-  color: #0078db;
+  background-color: #eef2ef;
+  color: var(--color-navy);
   display: flex;
   align-items: center;
   justify-content: center;

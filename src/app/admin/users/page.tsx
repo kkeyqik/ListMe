@@ -1199,7 +1199,7 @@ export default function AdminUsers() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ color: '#64748b' }}>Phone:</span>
                 {selectedUserForDetails.phone ? (
-                  <a href={`tel:${selectedUserForDetails.phone}`} style={{ color: '#0078db', fontWeight: 600 }}>
+                  <a href={`tel:${selectedUserForDetails.phone}`} style={{ color: '#0A1128', fontWeight: 600 }}>
                     {selectedUserForDetails.phone}
                   </a>
                 ) : (
@@ -1209,7 +1209,7 @@ export default function AdminUsers() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ color: '#64748b' }}>Email:</span>
                 {selectedUserForDetails.email ? (
-                  <a href={`mailto:${selectedUserForDetails.email}`} style={{ color: '#0078db', fontWeight: 600 }}>
+                  <a href={`mailto:${selectedUserForDetails.email}`} style={{ color: '#0A1128', fontWeight: 600 }}>
                     {selectedUserForDetails.email}
                   </a>
                 ) : (

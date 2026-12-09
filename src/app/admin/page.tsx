@@ -218,7 +218,7 @@ export default function AdminHome() {
       {/* Metrics Grid */}
       <div className={styles.statsGrid}>
         <div className={styles.statCard}>
-          <div className={styles.statIcon} style={{ backgroundColor: '#eaf4ff', color: '#0078db' }}>
+          <div className={styles.statIcon} style={{ backgroundColor: '#eef2ef', color: '#0A1128' }}>
             <Building size={20} />
           </div>
           <div className={styles.statInfo}>
@@ -249,7 +249,7 @@ export default function AdminHome() {
         </div>
 
         <div className={styles.statCard}>
-          <div className={styles.statIcon} style={{ backgroundColor: '#eaf4ff', color: '#0078db' }}>
+          <div className={styles.statIcon} style={{ backgroundColor: '#eef2ef', color: '#0A1128' }}>
             <IndianRupee size={20} />
           </div>
           <div className={styles.statInfo}>
