@@ -11,7 +11,7 @@ import { validateListingInput, toListingEnum, cleanKeyHighlights } from '@/lib/l
 import { hasVerifiedMfaCookie, mfaRequiredResponse } from '@/lib/admin-mfa';
 import { postedByToAccountTypes } from '@/lib/account-type';
 import { refreshListingFlags } from '@/lib/listing-quality';
-import { approxPoint, isValidIndiaPoint } from '@/lib/approx-location';
+import { approxPoint, isValidIndiaPoint, fillMissingListingCoords } from '@/lib/approx-location';
 
 // Map view returns pins for many results at once (approximate coordinates only).
 const MAP_MAX_POINTS = 500;
@@ -411,6 +411,22 @@ export async function GET(request: NextRequest) {
     // the exact address stays private (same rule as the property page map).
     if (searchParams.get('view') === 'map' && !ownerOnly && !adminOnly) {
       const mapWhere = { ...where, latitude: where.latitude ?? { not: null }, longitude: where.longitude ?? { not: null } };
+      // Listings without a pin get their locality's centre in the background, a
+      // batch per request, so the map fills in without slowing this response.
+      const unlocated = await prisma.listing.findMany({
+        where: { AND: [where, { OR: [{ latitude: null }, { longitude: null }] }] },
+        select: { id: true },
+        take: 20,
+      });
+      if (unlocated.length > 0) {
+        after(async () => {
+          try {
+            await fillMissingListingCoords(unlocated.map((r) => r.id));
+          } catch (err) {
+            console.error('[listings] map backfill failed:', err instanceof Error ? err.message : err);
+          }
+        });
+      }
       const [rows, total, mapped] = await Promise.all([
         prisma.listing.findMany({
           where: mapWhere,
@@ -633,6 +649,11 @@ export async function POST(request: NextRequest) {
     // (the client would retry and create a duplicate listing).
     after(async () => {
       await refreshListingFlags(newListing.id);
+      try {
+        await fillMissingListingCoords([newListing.id]);
+      } catch (err) {
+        console.error('[listings] locating listing failed:', err instanceof Error ? err.message : err);
+      }
       try {
         await prisma.notification.create({
           data: {

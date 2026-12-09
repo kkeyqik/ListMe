@@ -14,6 +14,7 @@ import { LISTING_IMAGES_BUCKET, LISTING_DOCUMENTS_BUCKET, LISTING_VIDEOS_BUCKET 
 import { hasVerifiedMfaCookie } from '@/lib/admin-mfa';
 import { sendPushToUser } from '@/lib/push';
 import { refreshListingFlags } from '@/lib/listing-quality';
+import { fillMissingListingCoords } from '@/lib/approx-location';
 
 // Statuses an owner may move their own listing to, keyed by the current status.
 // Everything else (approve, reject, expire) is an admin decision.
@@ -511,11 +512,31 @@ export async function PUT(
       };
     }
 
+    // A new locality without a new pin: drop the old area's coordinates so the
+    // map re-locates the listing instead of showing it in the old place.
+    const movedArea =
+      (typeof updateData.locality === 'string' && updateData.locality.toLowerCase() !== listing.locality.trim().toLowerCase()) ||
+      (typeof updateData.city === 'string' && updateData.city.toLowerCase() !== listing.city.trim().toLowerCase());
+    if (movedArea && !has('latitude') && !has('longitude')) {
+      updateData.latitude = null;
+      updateData.longitude = null;
+    }
+
     // Execute update
     const updatedListing = await prisma.listing.update({
       where: { id },
       data: updateData,
     });
+
+    if (updatedListing.latitude === null || updatedListing.longitude === null) {
+      after(async () => {
+        try {
+          await fillMissingListingCoords([id]);
+        } catch (err) {
+          console.error('[listings] locating listing failed:', err instanceof Error ? err.message : err);
+        }
+      });
+    }
 
     // Re-run the duplicate / price checks when a listing goes (back) to processing.
     if (updatedListing.status === ListingStatus.PENDING_REVIEW) {
