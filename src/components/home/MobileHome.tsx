@@ -275,7 +275,7 @@ export const MobileHome: React.FC = () => {
             <div className={styles.iconCircle}>
               <ArrowRight size={22} color="#3182ce" />
             </div>
-            <span style={{ color: '#2b6cb0' }}>View all</span>
+            <span style={{ color: 'var(--color-navy)' }}>View all</span>
           </button>
         </div>
       </section>
