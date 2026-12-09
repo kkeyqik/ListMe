@@ -38,8 +38,18 @@ export function createMfaCookieToken(userId: string): string {
   return `${payload}:${sign(payload)}`;
 }
 
+/**
+ * Temporary kill switch: ADMIN_MFA_DISABLED=true (Vercel env) turns off the
+ * admin two-step requirement everywhere (proxy, admin APIs, admin powers in
+ * shared routes). Remove the variable and redeploy to turn it back on.
+ */
+export function isAdminMfaDisabled(): boolean {
+  return process.env.ADMIN_MFA_DISABLED === 'true';
+}
+
 /** True only if the token is intact, unexpired and issued for `userId`. */
 export function verifyMfaCookieToken(token: string | null | undefined, userId: string | null | undefined): boolean {
+  if (userId && isAdminMfaDisabled()) return true;
   if (!token || !userId) return false;
   const parts = token.split(':');
   if (parts.length !== 3) return false;
