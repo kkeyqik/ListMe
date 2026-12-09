@@ -141,7 +141,8 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
 
   // Obfuscate owner contact details and documents for the initial server render
   // ownerId and rejectionReason are internal: keep them out of the page payload.
-  const { ownerId: _ownerId, rejectionReason: _rejectionReason, ...publicFields } = listing;
+  // qualityFlags are admin-only review hints.
+  const { ownerId: _ownerId, rejectionReason: _rejectionReason, qualityFlags: _qualityFlags, ...publicFields } = listing;
   const sanitizedListing = {
     ...publicFields,
     owner: {
