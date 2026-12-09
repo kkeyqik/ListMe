@@ -35,6 +35,8 @@ interface LeafletMapProps {
   ariaLabel: string;
   className?: string;
   interactive?: boolean;
+  /** Zoom the map to fit the points whenever they change */
+  fitPoints?: boolean;
 }
 
 const INDIA_CENTER = { lat: 22.5, lng: 79 };
@@ -48,7 +50,7 @@ function escapeHtml(s: string): string {
 /**
  * OpenStreetMap map (Leaflet), loaded only in the browser. No API key needed.
  */
-export function LeafletMap({ area, points, center, zoom, onMoveEnd, ariaLabel, className, interactive = true }: LeafletMapProps) {
+export function LeafletMap({ area, points, center, zoom, onMoveEnd, ariaLabel, className, interactive = true, fitPoints = false }: LeafletMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMapType | null>(null);
   const layerRef = useRef<LayerGroup | null>(null);
@@ -94,6 +96,10 @@ export function LeafletMap({ area, points, center, zoom, onMoveEnd, ariaLabel, c
           );
         }
         marker.addTo(layer);
+      }
+      if (fitPoints) {
+        fittingRef.current = true;
+        map.fitBounds(L.latLngBounds(points.map((p) => [p.lat, p.lng] as [number, number])), { padding: [40, 40], maxZoom: 14 });
       }
     }
   };

@@ -356,3 +356,83 @@
     padding-top: 6rem;
   }
 }
+
+/* Amenity filter */
+.amenityList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin-top: 0.5rem;
+}
+
+.amenityOption {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  font-size: 0.875rem;
+  color: var(--color-neutral-900);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.amenityOption input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-sage, #607A66);
+  cursor: pointer;
+}
+
+.linkButton {
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-sage, #607A66);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.linkButton:focus-visible,
+.viewToggleBtn:focus-visible {
+  outline: 2px solid var(--color-sage, #607A66);
+  outline-offset: 2px;
+}
+
+/* List / Map toggle */
+.viewToggle {
+  display: inline-flex;
+  border: 1px solid var(--color-neutral-200);
+  border-radius: 999px;
+  padding: 3px;
+  background: var(--color-bg);
+}
+
+.viewToggleBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 40px;
+  min-width: 44px;
+  padding: 0 0.9rem;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.viewToggleActive {
+  background: var(--color-navy, #0A1128);
+  color: #fff;
+}
