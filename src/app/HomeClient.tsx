@@ -1517,8 +1517,10 @@ export default function Home() {
           </div>
         </section>
 
-        {/* --- Demand & Local Trends Section --- */}
-        {cityTrends && (
+        {/* --- Demand & Local Trends Section ---
+            Shown only when the API returns real figures. It used to show
+            hard-coded search shares and price growth as if they were live. */}
+        {cityTrends && (cityTrends.localitiesDemand?.length > 0 || cityTrends.priceTrends?.length > 0) && (
           <section className={styles.section} style={{ backgroundColor: 'var(--color-bg)', paddingTop: '2rem', paddingBottom: '4rem' }}>
             <div className="container">
               <div className={`${styles.featuredHeader} animate-fade-in`}>
