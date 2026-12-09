@@ -7,7 +7,6 @@ import {
   Search,
   Calculator,
   Percent,
-  TrendingUp,
   Home,
   MapPin,
   Building,
@@ -19,6 +18,18 @@ import {
 } from 'lucide-react';
 import { SaveButton } from '@/components/ui/SaveButton';
 import styles from './MobileHome.module.css';
+
+const MOBILE_CITY_CARDS = [
+  { city: 'Bangalore', image: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=400&q=80' },
+  { city: 'Hyderabad', image: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=400&q=80' },
+  { city: 'Mumbai', image: 'https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=400&q=80' },
+];
+
+const MOBILE_LOCALITIES = [
+  { name: 'Koramangala', city: 'bangalore', cityLabel: 'Bangalore', query: 'Koramangala' },
+  { name: 'Hauz Khas', city: 'delhi', cityLabel: 'Delhi', query: 'Hauz Khas' },
+  { name: 'Bandra West', city: 'mumbai', cityLabel: 'Mumbai', query: 'Bandra' },
+];
 import { useMobileMenu } from '@/context/MobileMenuContext';
 import { useSettings } from '@/context/SettingsContext';
 import { useToast } from '@/components/ui';
@@ -383,95 +394,61 @@ export const MobileHome: React.FC = () => {
           <Link href="/listings" className={styles.filterPillCard}>
             <MapPin className={styles.filterPillIcon} size={20} />
             <h4 className={styles.filterPillTitle}>Properties posted by</h4>
-            <span className={styles.filterPillSub}>Direct Verified Owners</span>
+            <span className={styles.filterPillSub}>Owners directly</span>
           </Link>
         </div>
       </section>
 
-      {/* 5. Recommended Projects */}
+      {/* 5. Popular cities (no made-up projects, RERA badges or brand names) */}
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Recommended Projects</h2>
+        <h2 className={styles.sectionTitle}>Popular cities</h2>
         <div className={styles.carousel}>
-          <Link href="/listings?query=Whitefield" className={styles.projectCard}>
-            <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=400&q=80" alt="Project" className={styles.projectImage} />
-            <div className={styles.reraBadge}>RERA</div>
-            <div className={styles.possessionTag}>Possession in 1 Year</div>
-            <div className={styles.projectInfo}>
-              <h3 className={styles.projectTitle}>Godrej Splendour</h3>
-              <p className={styles.projectMeta}>Whitefield, Bangalore</p>
-              <span className={styles.projectPrice}>₹ 1.2 Cr onwards</span>
-            </div>
-          </Link>
-
-          <Link href="/listings?query=Hitec" className={styles.projectCard}>
-            <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=400&q=80" alt="Project" className={styles.projectImage} />
-            <div className={styles.reraBadge}>RERA</div>
-            <div className={styles.possessionTag}>Ready to Move</div>
-            <div className={styles.projectInfo}>
-              <h3 className={styles.projectTitle}>Prestige Cyber Towers</h3>
-              <p className={styles.projectMeta}>Hitec City, Hyderabad</p>
-              <span className={styles.projectPrice}>₹ 1.85 Cr onwards</span>
-            </div>
-          </Link>
+          {MOBILE_CITY_CARDS.map((card) => (
+            <Link key={card.city} href={`/listings?city=${encodeURIComponent(card.city.toLowerCase())}`} className={styles.projectCard}>
+              <img loading="lazy" decoding="async" src={card.image} alt="" className={styles.projectImage} />
+              <div className={styles.projectInfo}>
+                <h3 className={styles.projectTitle}>{card.city}</h3>
+                <p className={styles.projectMeta}>Homes direct from owners</p>
+                <span className={styles.projectPrice}>Browse listings</span>
+              </div>
+            </Link>
+          ))}
         </div>
       </section>
 
-      {/* 6. Localities */}
+      {/* 6. Localities (names only: no invented ratings, prices or growth) */}
       <section className={styles.section} style={{ backgroundColor: '#f8fafc' }}>
         <h2 className={styles.sectionTitle}>Localities you may like</h2>
         <div className={styles.carousel}>
-          <Link href="/listings?city=bangalore&query=Koramangala" className={styles.localityCard}>
-            <div className={styles.localityHeader}>
-              <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80" alt="Locality" className={styles.localityThumb} />
-              <div>
-                <h4 className={styles.localityName}>Koramangala</h4>
-                <span className={styles.localityRating}>4.8 ★</span>
+          {MOBILE_LOCALITIES.map((loc) => (
+            <Link
+              key={loc.name}
+              href={`/listings?city=${encodeURIComponent(loc.city)}&query=${encodeURIComponent(loc.query)}`}
+              className={styles.localityCard}
+            >
+              <div className={styles.localityHeader}>
+                <span className={styles.localityIcon} aria-hidden="true"><MapPin size={18} /></span>
+                <div>
+                  <h4 className={styles.localityName}>{loc.name}</h4>
+                  <span className={styles.localityPrice}>{loc.cityLabel}</span>
+                </div>
               </div>
-            </div>
-            <div className={styles.localityStats}>
-              <span className={styles.localityPrice}>₹ 12,500 / sqft</span>
-              <span className={styles.localityGrowth}><TrendingUp size={12}/> +8.5% YoY</span>
-            </div>
-          </Link>
-
-          <Link href="/listings?city=delhi&query=Hauz+Khas" className={styles.localityCard}>
-            <div className={styles.localityHeader}>
-              <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80" alt="Locality" className={styles.localityThumb} />
-              <div>
-                <h4 className={styles.localityName}>Hauz Khas</h4>
-                <span className={styles.localityRating}>4.9 ★</span>
+              <div className={styles.localityStats}>
+                <span className={styles.localityLink}>View properties →</span>
               </div>
-            </div>
-            <div className={styles.localityStats}>
-              <span className={styles.localityPrice}>₹ 18,200 / sqft</span>
-              <span className={styles.localityGrowth}><TrendingUp size={12}/> +6.2% YoY</span>
-            </div>
-          </Link>
-
-          <Link href="/listings?city=mumbai&query=Bandra" className={styles.localityCard}>
-            <div className={styles.localityHeader}>
-              <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&q=80" alt="Locality" className={styles.localityThumb} />
-              <div>
-                <h4 className={styles.localityName}>Bandra West</h4>
-                <span className={styles.localityRating}>4.9 ★</span>
-              </div>
-            </div>
-            <div className={styles.localityStats}>
-              <span className={styles.localityPrice}>₹ 45,000 / sqft</span>
-              <span className={styles.localityGrowth}><TrendingUp size={12}/> +11.4% YoY</span>
-            </div>
-          </Link>
+            </Link>
+          ))}
         </div>
       </section>
 
       {/* 7. App Banner */}
       <div className={styles.appBanner}>
-        <h3 className={styles.bannerTitle}>Search 1.5x faster with verified owners</h3>
+        <h3 className={styles.bannerTitle}>Find homes directly from owners</h3>
         <ul className={styles.bannerList}>
-          <li>Personalized instant alerts</li>
-          <li>Direct chat with genuine owners</li>
+          <li>Zero brokerage, always free</li>
+          <li>Every listing reviewed before it goes live</li>
         </ul>
-        <Link href="/listings" className={styles.bannerBtn}>Explore Verified Listings</Link>
+        <Link href="/listings" className={styles.bannerBtn}>Explore Listings</Link>
         <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=200&q=80" alt="Phone" className={styles.bannerImg} style={{ clipPath: 'circle(50% at 50% 50%)' }} />
       </div>
 

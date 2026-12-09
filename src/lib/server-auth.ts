@@ -1,5 +1,6 @@
 import { cookies, headers } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
+import { getSupabaseUserWithTimeout } from '@/lib/supabase/get-user';
 import { verifySessionToken, SESSION_COOKIE_NAME } from '@/lib/session';
 import { isMockAuthEnabled } from '@/lib/mock-auth';
 import { prisma } from '@/lib/prisma';
@@ -28,9 +29,7 @@ export async function getAuthenticatedUserId(): Promise<string | null> {
 
     if (!userId) {
       const supabase = await createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      const user = await getSupabaseUserWithTimeout(supabase);
 
       if (user) {
         userId = user.id;

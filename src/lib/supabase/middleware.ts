@@ -4,6 +4,7 @@ import { verifySessionToken } from '@/lib/session';
 import { isMockAuthEnabled } from '@/lib/mock-auth';
 import { hasAdminAccess, isAdminRole, requiredAccessForAdminPath } from '@/lib/admin-permissions';
 import { MFA_COOKIE_NAME, verifyMfaCookieToken } from '@/lib/mfa-cookie';
+import { getSupabaseUserWithTimeout } from '@/lib/supabase/get-user';
 
 const ADMIN_VERIFY_PATH = '/admin-verify';
 
@@ -56,12 +57,7 @@ export async function updateSession(request: NextRequest) {
   // 1. Resolve active user session — check Supabase first
   let user: { id: string; app_metadata?: Record<string, unknown> } | null = null;
 
-  try {
-    const { data } = await supabase.auth.getUser();
-    user = data.user;
-  } catch (err) {
-    console.warn('[Middleware] Supabase getUser error:', err);
-  }
+  user = await getSupabaseUserWithTimeout(supabase);
 
   // 2. Check signed session cookie (set by firebase-login, phone-password, and OAuth callback)
   let sessionRole: string | undefined;

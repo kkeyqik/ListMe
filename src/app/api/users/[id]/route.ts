@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthenticatedUserId } from '@/lib/server-auth';
 import { createClient } from '@/lib/supabase/server';
+import { getSupabaseUserWithTimeout } from '@/lib/supabase/get-user';
 import { prisma } from '@/lib/prisma';
 import { isPlaceholderEmail, sanitizeInput, validatePhone } from '@/lib/validation';
 import { hasVerifiedMfaCookie, toPublicProfile } from '@/lib/admin-mfa';
@@ -40,7 +41,7 @@ export async function GET(
       // Auto-create the profile only for a live Supabase Auth user with this id.
       // A leftover signed cookie for a deleted account must not bring it back.
       const supabase = await createClient();
-      const { data: { user } } = await supabase.auth.getUser();
+      const user = await getSupabaseUserWithTimeout(supabase);
 
       if (user && user.id === userId) {
         const metaName = sanitizeInput(String(user.user_metadata?.name || user.user_metadata?.full_name || '')).slice(0, 100) || 'User';

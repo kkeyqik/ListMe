@@ -1132,7 +1132,7 @@ export default function Home() {
                   Apartments, Villas & more
                 </h2>
                 <div className={styles.citySubtitle}>
-                  IN <MapPin size={16} className={styles.citySubtitleIcon} /> <span className={styles.cityNameBold}>{searchLocation ? searchLocation.toUpperCase() : 'YOUR LOCATION'}</span>
+                  IN <MapPin size={16} className={styles.citySubtitleIcon} /> <span className={styles.cityNameBold}>{searchLocation ? searchLocation.toUpperCase() : 'INDIA'}</span>
                 </div>
               </div>
               <div className={styles.scrollButtons}>
@@ -1362,7 +1362,7 @@ export default function Home() {
                 <span className={styles.sectionEyebrow}>Featured Properties</span>
                 <h2 className={styles.featuredTitle}>Handpicked Properties For You</h2>
                 <div className={styles.citySubtitle}>
-                  IN <MapPin size={16} className={styles.citySubtitleIcon} /> <span className={styles.cityNameBold}>{searchLocation ? searchLocation.toUpperCase() : 'YOUR LOCATION'}</span>
+                  IN <MapPin size={16} className={styles.citySubtitleIcon} /> <span className={styles.cityNameBold}>{searchLocation ? searchLocation.toUpperCase() : 'INDIA'}</span>
                 </div>
               </div>
               <div className={styles.featuredHeaderRight}>
@@ -1519,7 +1519,7 @@ export default function Home() {
                     <div className={styles.cardFooter}>
                       <div className={styles.verifiedBadge}>
                         <CheckCircle size={15} className={styles.verifiedIcon} />
-                        <span>Owner Verified</span>
+                        <span>Direct from owner</span>
                       </div>
                       {isUuid(prop.id) && (
                         <SaveButton
@@ -1747,12 +1747,12 @@ export default function Home() {
                 <div className={styles.statLabel}>Brokerage Charged</div>
               </div>
               <div className={styles.statItem}>
-                <div className={styles.statVal}>50k+</div>
-                <div className={styles.statLabel}>Verified Listings</div>
+                <div className={styles.statVal}>1:1</div>
+                <div className={styles.statLabel}>Direct Owner Contact</div>
               </div>
               <div className={styles.statItem}>
-                <div className={styles.statVal}>2%</div>
-                <div className={styles.statLabel}>Sale Commission</div>
+                <div className={styles.statVal}>24h</div>
+                <div className={styles.statLabel}>Listing Review</div>
               </div>
             </div>
           </div>
