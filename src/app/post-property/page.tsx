@@ -87,69 +87,6 @@ const MOCK_PROPERTIES = [
   }
 ];
 
-const TESTIMONIALS = [
-  {
-    id: 'test-1',
-    text: "Listing my 2 BHK on ListMe was extremely simple. Within 48 hours of posting, I was contacted by three genuine tenants. The OTP verification step filtered out all brokers, saving me a lot of spam. Renting out my house has never been this smooth!",
-    author: "Rohan Sen",
-    role: "Property Owner, Bangalore",
-    avatarInitials: "RS"
-  },
-  {
-    id: 'test-2',
-    text: "I sold my commercial plot in Chennai through ListMe. I saved nearly ₹3.6 Lakhs in brokerage commissions! The direct connect model is exactly what the Indian real estate market needed. Highly recommended for any owner looking to sell.",
-    author: "Sunita Krishnan",
-    role: "Plot Owner, Chennai",
-    avatarInitials: "SK"
-  },
-  {
-    id: 'test-3',
-    text: "As a commercial asset builder, I manage multiple listings. The ListMe admin dashboard makes tracking leads and managing details simple. Plus, the documents-submitted tag instantly built trust with buyers. Completely free with zero brokerage!",
-    author: "Rajesh Mehta",
-    role: "Commercial Asset Builder, Mumbai",
-    avatarInitials: "RM"
-  }
-];
-
-const MOBILE_USER_TESTIMONIALS = [
-  {
-    id: 'mob-test-1',
-    author: 'Anuj Velankar',
-    role: 'Owner, Gurgaon',
-    avatarInitials: 'AV',
-    avatarVariant: 'avatarSky',
-    shortText: 'Great efforts and regular follow-up to get leads for my rental apartment. Because of your enthusiasm and ...',
-    fullText: 'Great efforts and regular follow-up to get leads for my rental apartment. Because of your enthusiasm and direct seeker connections, I found a verified family tenant within a week with zero brokerage!',
-  },
-  {
-    id: 'mob-test-2',
-    author: 'Manish Roy',
-    role: 'Owner, Bangalore',
-    avatarInitials: 'MR',
-    avatarVariant: 'avatarAmber',
-    shortText: 'I found reliable buyers for my flat in Whitefield. The platform team provided prompt assistance to all my queries...',
-    fullText: 'I found reliable buyers for my flat in Whitefield. The platform team provided prompt assistance to all my queries. The OTP verification ensures only genuine buyers contact you. Best experience!',
-  },
-  {
-    id: 'mob-test-3',
-    author: 'Pooja Sharma',
-    role: 'Owner, Mumbai',
-    avatarInitials: 'PS',
-    avatarVariant: 'avatarGreen',
-    shortText: 'Seamless listing process and got 15+ verified buyer enquiries in the first week itself. Highly recommended for direct owners!',
-    fullText: 'Seamless listing process and got 15+ verified buyer enquiries in the first week itself. Highly recommended for direct owners wanting to save hefty brokerage fees and connect directly.',
-  },
-  {
-    id: 'mob-test-4',
-    author: 'Rajesh Kumar',
-    role: 'Owner, Pune',
-    avatarInitials: 'RK',
-    avatarVariant: 'avatarPurple',
-    shortText: 'Listing my commercial property was hassle-free. Got screened tenant leads directly on WhatsApp with zero middlemen involved.',
-    fullText: 'Listing my commercial property was hassle-free. Got screened tenant leads directly on WhatsApp with zero middlemen involved. Fast closure without paying a single rupee commission.',
-  },
-];
-
 const FAQS = [
   {
     question: "Is listing my property really free on ListMe?",
@@ -910,14 +847,6 @@ export default function PostPropertyPage() {
   const [showStickyCta, setShowStickyCta] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [isInputFocused, setIsInputFocused] = useState(false);
-  const [expandedTestimonials, setExpandedTestimonials] = useState<Record<string, boolean>>({});
-
-  const toggleTestimonial = (id: string) => {
-    setExpandedTestimonials((prev) => ({
-      ...prev,
-      [id]: !prev[id],
-    }));
-  };
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -1795,46 +1724,6 @@ export default function PostPropertyPage() {
           </div>
         </section>
 
-        {/* MOBILE TESTIMONIALS CAROUSEL ('What our users have to say...') */}
-        <section className={styles.mobileTestimonialsSection} aria-label="What our users have to say">
-          <div className={styles.mobileTestimonialsHeader}>
-            <h2 className={styles.mobileTestimonialsTitle}>What our users have to say...</h2>
-          </div>
-
-          <div className={styles.mobileTestimonialsTrack} role="region" aria-label="User testimonials">
-            {MOBILE_USER_TESTIMONIALS.map((t) => {
-              const isExpanded = !!expandedTestimonials[t.id];
-              return (
-                <div key={t.id} className={styles.mobileTestimonialCard}>
-                  <div>
-                    <div className={styles.mobileTestimonialAuthor}>
-                      <div className={`${styles.mobileAuthorAvatar} ${styles[t.avatarVariant]}`}>
-                        {t.avatarInitials}
-                      </div>
-                      <div className={styles.mobileAuthorDetails}>
-                        <h3 className={styles.mobileAuthorName}>{t.author}</h3>
-                        <span className={styles.mobileAuthorRole}>{t.role}</span>
-                      </div>
-                    </div>
-
-                    <p className={`${styles.mobileTestimonialText} ${isExpanded ? styles.mobileTestimonialTextExpanded : ''}`}>
-                      {isExpanded ? t.fullText : t.shortText}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => toggleTestimonial(t.id)}
-                    className={styles.mobileReadMoreBtn}
-                    aria-expanded={isExpanded}
-                  >
-                    {isExpanded ? 'Read less' : 'Read more'}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </section>
 
         {/* MOBILE RECENTLY POSTED PROPERTIES DYNAMIC SECTION (Matches user screenshots) */}
         <section className={styles.mobileRecentSection} aria-label="Recently posted properties">
@@ -2251,33 +2140,6 @@ export default function PostPropertyPage() {
           </div>
         </section>
 
-        {/* TESTIMONIALS SECTION */}
-        <section className={`${styles.testimonialsSection} section-padding`}>
-          <div className="container">
-            <div className={styles.sectionHeader}>
-              <h2 className={styles.sectionTitle}>What Owners & Seekers Say</h2>
-              <p className={styles.sectionSubtitle}>Real stories of success, speed, and saved brokerages</p>
-            </div>
-
-            <div className={styles.testimonialsGrid}>
-              {TESTIMONIALS.map((test) => (
-                <div key={test.id} className={styles.testimonialCard}>
-                  <p className={styles.quoteText}>"{test.text}"</p>
-                  
-                  <div className={styles.authorInfo}>
-                    <div className={styles.authorAvatar}>
-                      {test.avatarInitials}
-                    </div>
-                    <div>
-                      <h4 className={styles.authorName}>{test.author}</h4>
-                      <span className={styles.authorRole}>{test.role}</span>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
 
         {/* PLATFORM BENEFITS */}
         <section className={`${styles.benefitsSection} section-padding`}>

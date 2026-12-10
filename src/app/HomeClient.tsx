@@ -781,19 +781,6 @@ export default function Home() {
           ease: 'power2.out'
         });
 
-        // Scroll-triggered animations for Testimonials
-        gsap.from('.testimonial-card-item', {
-          scrollTrigger: {
-            trigger: `.${styles.testimonialsSection}`,
-            start: 'top 80%',
-            toggleActions: 'play none none none',
-          },
-          y: 30,
-          autoAlpha: 0,
-          stagger: 0.15,
-          duration: 0.8,
-          ease: 'power2.out'
-        });
 
 
         // Scroll-triggered animations for How It Works Steps
@@ -827,7 +814,7 @@ export default function Home() {
 
       // Fallback for reduced motion
       mm.add("(prefers-reduced-motion: reduce)", () => {
-        gsap.set('.hero-left-animate, .glass-pill-animate, .search-capsule-animate, .bottom-trust-strip-animate, .feature-card, .city-card-item, .cta-card, .how-it-works-step, .property-card-item, .testimonial-card-item', {
+        gsap.set('.hero-left-animate, .glass-pill-animate, .search-capsule-animate, .bottom-trust-strip-animate, .feature-card, .city-card-item, .cta-card, .how-it-works-step, .property-card-item', {
           autoAlpha: 1,
           y: 0,
           scale: 1
@@ -1774,88 +1761,6 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Loved by Buyers & Owners Testimonials */}
-        <section className={`${styles.section} ${styles.testimonialsSection}`}>
-          <div className="container">
-            {/* Header: Left is title/labels, Right is navigation buttons */}
-            <div className={styles.testimonialsHeader}>
-              <div className={styles.testimonialsHeaderLeft}>
-                <span className={styles.testimonialsLabel}>TRUSTED BY THOUSANDS</span>
-                <h2 className={styles.testimonialsTitle}>
-                  Loved by Buyers & Owners <br />Across the Country
-                </h2>
-              </div>
-              {/* Prev/next arrows removed: every testimonial is always visible in the grid,
-                  so the buttons did nothing. */}
-            </div>
-
-            {/* Testimonial Cards Row */}
-            <div className={styles.testimonialsRow}>
-              {/* Testimonial 1 */}
-              <div className={`${styles.testimonialCard} testimonial-card-item`}>
-                <div className={styles.stars}>★★★★★</div>
-                <p className={styles.reviewText}>
-                  "ListMe made it so easy to find my dream home. The direct contact with owners saved me time and money!"
-                </p>
-                <div className={styles.userProfile}>
-                  <img
-                    loading="lazy"
-                    decoding="async"
-                    src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100&q=80"
-                    alt="Rohan Mehta"
-                    className={styles.userAvatar}
-                  />
-                  <div>
-                    <h4 className={styles.userName}>Rohan Mehta</h4>
-                    <span className={styles.userLocation}>Bangalore</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Testimonial 2 */}
-              <div className={`${styles.testimonialCard} testimonial-card-item`}>
-                <div className={styles.stars}>★★★★★</div>
-                <p className={styles.reviewText}>
-                  "I listed my property in just a few minutes and got great responses. Totally free and super effective!"
-                </p>
-                <div className={styles.userProfile}>
-                  <img
-                    loading="lazy"
-                    decoding="async"
-                    src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&h=100&q=80"
-                    alt="Neha Sharma"
-                    className={styles.userAvatar}
-                  />
-                  <div>
-                    <h4 className={styles.userName}>Neha Sharma</h4>
-                    <span className={styles.userLocation}>Hyderabad</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Testimonial 3 */}
-              <div className={`${styles.testimonialCard} testimonial-card-item`}>
-                <div className={styles.stars}>★★★★★</div>
-                <p className={styles.reviewText}>
-                  "As an owner, listing on ListMe was a breeze. I avoided paying a huge brokerage fee and got direct inquiries within hours!"
-                </p>
-                <div className={styles.userProfile}>
-                  <img
-                    loading="lazy"
-                    decoding="async"
-                    src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=100&h=100&q=80"
-                    alt="Vikram Malhotra"
-                    className={styles.userAvatar}
-                  />
-                  <div>
-                    <h4 className={styles.userName}>Vikram Malhotra</h4>
-                    <span className={styles.userLocation}>Mumbai</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
 
         {/* List Your Property Split CTA Banner */}
         <section className={styles.ctaSplitSection}>

@@ -25,9 +25,24 @@ interface AccountInfo {
 }
 
 const testimonials = [
-  { name: 'Priya Sharma', handle: '@priyasharma', initials: 'PS', text: 'Found my dream apartment in Bangalore within a week. Direct owner contact saved me lakhs in brokerage!' },
-  { name: 'Rahul Verma', handle: '@rahulverma', initials: 'RV', text: 'Listed my property and got 12 genuine inquiries in 3 days. Clean design, powerful features.' },
-  { name: 'Anita Desai', handle: '@anitadesai', initials: 'AD', text: "Best real estate platform I've used. Intuitive, reliable, and genuinely helpful." },
+  {
+    name: 'Direct from owners',
+    handle: 'No brokers in between',
+    initials: '01',
+    text: 'Listings are posted by property owners, so you talk to the person who decides.',
+  },
+  {
+    name: 'Free to list',
+    handle: 'Owners pay nothing',
+    initials: '02',
+    text: 'Post a property for sale or rent at no cost. New listings usually go live within 24 hours.',
+  },
+  {
+    name: 'Privacy first',
+    handle: 'Your details stay hidden',
+    initials: '03',
+    text: 'Phone numbers and exact addresses stay hidden until you choose to share them.',
+  },
 ];
 
 function ForgotPasswordContent() {
