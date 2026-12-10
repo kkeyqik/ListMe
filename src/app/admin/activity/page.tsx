@@ -688,15 +688,15 @@ export default function AdminActivityLog() {
         </Card>
       ) : activeTab === 'errors' ? (
         <Card padding="none" className="animate-fade-in">
-          <div className={pageStyles.tableContainer}>
-            <table className={pageStyles.table}>
+          <div className={styles.tableContainer}>
+            <table className={styles.table}>
               <thead>
                 <tr>
-                  <th className={pageStyles.th}>Error Details</th>
-                  <th className={pageStyles.th}>Source & URL</th>
-                  <th className={pageStyles.th}>User / IP</th>
-                  <th className={pageStyles.th}>Timestamp</th>
-                  <th className={pageStyles.th}>Stack Trace</th>
+                  <th className={styles.th}>Error Details</th>
+                  <th className={styles.th}>Source & URL</th>
+                  <th className={styles.th}>User / IP</th>
+                  <th className={styles.th}>Timestamp</th>
+                  <th className={styles.th}>Stack Trace</th>
                 </tr>
               </thead>
               <tbody>
@@ -712,12 +712,12 @@ export default function AdminActivityLog() {
                   errorLogs
                     .map((log) => (
                       <tr key={log.id} className={pageStyles.tr}>
-                        <td className={pageStyles.td}>
+                        <td className={styles.td}>
                           <div style={{ fontWeight: 700, color: '#DC2626' }}>
                             {log.metadata?.errorMessage || 'System Error'}
                           </div>
                         </td>
-                        <td className={pageStyles.td}>
+                        <td className={styles.td}>
                           <Badge variant="neutral" size="sm">
                             {log.metadata?.errorSource || 'unknown'}
                           </Badge>
@@ -725,16 +725,16 @@ export default function AdminActivityLog() {
                             {log.metadata?.pageUrl || '-'}
                           </div>
                         </td>
-                        <td className={pageStyles.td}>
+                        <td className={styles.td}>
                           <div style={{ fontWeight: 600 }}>{log.user?.name || 'Anonymous User'}</div>
                           <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>{log.ipAddress || 'IP N/A'}</div>
                         </td>
-                        <td className={pageStyles.td}>
+                        <td className={styles.td}>
                           <span style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>
                             {new Date(log.createdAt).toLocaleString('en-IN')}
                           </span>
                         </td>
-                        <td className={pageStyles.td}>
+                        <td className={styles.td}>
                           {log.metadata?.errorStack ? (
                             <details style={{ fontSize: '0.75rem', cursor: 'pointer' }}>
                               <summary style={{ color: 'var(--color-primary)', fontWeight: 600 }}>View Stack</summary>

@@ -264,3 +264,13 @@
   color: var(--color-text-secondary);
   font-size: 0.95rem;
 }
+
+.tr:hover {
+  background-color: var(--color-neutral-50, #f8fafc);
+}
+
+.emptyTd {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--color-text-secondary);
+}
