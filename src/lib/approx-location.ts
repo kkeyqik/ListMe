@@ -95,3 +95,31 @@ export async function fillMissingListingCoords(ids: string[]): Promise<number> {
   }
   return filled;
 }
+
+// Rough centres of the cities ListMe lists in, for listings whose locality
+// could not be located yet. Used only for the search map, never saved.
+const CITY_CENTRES: Record<string, [number, number]> = {
+  delhi: [28.61, 77.21], 'new delhi': [28.61, 77.21], 'delhi ncr': [28.61, 77.21],
+  noida: [28.54, 77.39], 'greater noida': [28.47, 77.5], gurgaon: [28.46, 77.03], gurugram: [28.46, 77.03],
+  ghaziabad: [28.67, 77.45], faridabad: [28.41, 77.32], mumbai: [19.08, 72.88], 'navi mumbai': [19.03, 73.03],
+  thane: [19.22, 72.98], pune: [18.52, 73.86], bangalore: [12.97, 77.59], bengaluru: [12.97, 77.59],
+  hyderabad: [17.39, 78.49], chennai: [13.08, 80.27], kolkata: [22.57, 88.36], ahmedabad: [23.02, 72.57],
+  jaipur: [26.91, 75.79], lucknow: [26.85, 80.95], chandigarh: [30.73, 76.78], indore: [22.72, 75.86],
+  kochi: [9.93, 76.27], bhopal: [23.26, 77.41], nagpur: [21.15, 79.09], surat: [21.17, 72.83],
+  coimbatore: [11.02, 76.96], visakhapatnam: [17.69, 83.22], patna: [25.59, 85.14], gorakhpur: [26.76, 83.37],
+  dehradun: [30.32, 78.03], mohali: [30.7, 76.72], vadodara: [22.31, 73.18], mysore: [12.3, 76.64],
+};
+
+/**
+ * A point inside the listing's city, spread by a few km per listing so pins
+ * in the same city don't sit on top of each other. Null for unknown cities.
+ */
+export function cityFallbackPoint(city: string, seed: string): { lat: number; lng: number } | null {
+  const centre = CITY_CENTRES[city.trim().toLowerCase()];
+  if (!centre) return null;
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) | 0;
+  const a = ((h >>> 0) % 360) * (Math.PI / 180);
+  const r = 0.01 + (((h >>> 9) % 100) / 100) * 0.03; // ~1-4 km
+  return approxPoint(centre[0] + r * Math.sin(a), centre[1] + r * Math.cos(a));
+}

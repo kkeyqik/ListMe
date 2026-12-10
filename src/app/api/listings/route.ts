@@ -11,7 +11,7 @@ import { validateListingInput, toListingEnum, cleanKeyHighlights } from '@/lib/l
 import { hasVerifiedMfaCookie, mfaRequiredResponse } from '@/lib/admin-mfa';
 import { postedByToAccountTypes } from '@/lib/account-type';
 import { refreshListingFlags } from '@/lib/listing-quality';
-import { approxPoint, isValidIndiaPoint, fillMissingListingCoords } from '@/lib/approx-location';
+import { approxPoint, isValidIndiaPoint, fillMissingListingCoords, cityFallbackPoint } from '@/lib/approx-location';
 
 // Map view returns pins for many results at once (approximate coordinates only).
 const MAP_MAX_POINTS = 500;
@@ -412,16 +412,21 @@ export async function GET(request: NextRequest) {
     if (searchParams.get('view') === 'map' && !ownerOnly && !adminOnly) {
       const mapWhere = { ...where, latitude: where.latitude ?? { not: null }, longitude: where.longitude ?? { not: null } };
       // Listings without a pin get their locality's centre in the background, a
-      // batch per request, so the map fills in without slowing this response.
-      const unlocated = await prisma.listing.findMany({
-        where: { AND: [where, { OR: [{ latitude: null }, { longitude: null }] }] },
-        select: { id: true },
-        take: 20,
-      });
-      if (unlocated.length > 0) {
+      // few per request (random slice so ones that can't be located don't block
+      // the rest), so the map fills in without slowing this response.
+      const unlocatedWhere: Prisma.ListingWhereInput = { AND: [where, { OR: [{ latitude: null }, { longitude: null }] }] };
+      const unlocatedCount = await prisma.listing.count({ where: unlocatedWhere });
+      if (unlocatedCount > 0) {
+        const batch = await prisma.listing.findMany({
+          where: unlocatedWhere,
+          select: { id: true },
+          orderBy: { id: 'asc' },
+          skip: Math.floor(Math.random() * Math.max(0, unlocatedCount - 10)),
+          take: 10,
+        });
         after(async () => {
           try {
-            await fillMissingListingCoords(unlocated.map((r) => r.id));
+            await fillMissingListingCoords(batch.map((r) => r.id));
           } catch (err) {
             console.error('[listings] map backfill failed:', err instanceof Error ? err.message : err);
           }
@@ -440,16 +445,32 @@ export async function GET(request: NextRequest) {
         prisma.listing.count({ where }),
         prisma.listing.count({ where: mapWhere }),
       ]);
+      type MapRow = (typeof rows)[number];
+      const toPoint = (r: MapRow, p: { lat: number; lng: number }, approx: 'area' | 'city') => ({
+        id: r.id, title: r.title, listingFor: r.listingFor, askingPrice: r.askingPrice.toString(),
+        locality: r.locality, city: r.city, bedrooms: r.bedrooms, lat: p.lat, lng: p.lng, approx,
+      });
       const points = rows
         .filter((r) => isValidIndiaPoint(r.latitude, r.longitude))
-        .map((r) => {
-          const p = approxPoint(r.latitude as number, r.longitude as number);
-          return {
-            id: r.id, title: r.title, listingFor: r.listingFor, askingPrice: r.askingPrice.toString(),
-            locality: r.locality, city: r.city, bedrooms: r.bedrooms, lat: p.lat, lng: p.lng,
-          };
+        .map((r) => toPoint(r, approxPoint(r.latitude as number, r.longitude as number), 'area'));
+
+      // Not located yet (and no map area chosen): show them near their city centre.
+      if (unlocatedCount > 0 && rows.length < MAP_MAX_POINTS) {
+        const pending = await prisma.listing.findMany({
+          where: unlocatedWhere,
+          orderBy,
+          take: MAP_MAX_POINTS - rows.length,
+          select: {
+            id: true, title: true, listingFor: true, askingPrice: true, locality: true, city: true,
+            bedrooms: true, latitude: true, longitude: true,
+          },
         });
-      return NextResponse.json({ points, meta: { total, mapped, truncated: mapped > rows.length } });
+        for (const r of pending) {
+          const p = cityFallbackPoint(r.city, r.id);
+          if (p) points.push(toPoint(r, p, 'city'));
+        }
+      }
+      return NextResponse.json({ points, meta: { total, mapped: points.length, truncated: points.length >= MAP_MAX_POINTS, cityLevel: points.filter((p) => p.approx === 'city').length } });
     }
 
     // Execute queries in parallel
