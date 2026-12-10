@@ -44,7 +44,7 @@ interface SearchMapViewProps {
 
 export function SearchMapView({ query, hasArea, onSearchArea, onClearArea }: SearchMapViewProps) {
   const [points, setPoints] = useState<ApiPoint[]>([]);
-  const [meta, setMeta] = useState<{ total: number; mapped: number; truncated: boolean } | null>(null);
+  const [meta, setMeta] = useState<{ total: number; mapped: number; truncated: boolean; cityLevel?: number } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [pendingBounds, setPendingBounds] = useState<MapBounds | null>(null);
@@ -108,7 +108,8 @@ export function SearchMapView({ query, hasArea, onSearchArea, onClearArea }: Sea
           <span>
             {meta.mapped} of {meta.total} {meta.total === 1 ? 'property' : 'properties'} on the map
             {meta.truncated ? ' (showing the first 500)' : ''}
-            {unmapped > 0 ? `. ${unmapped} without a map location are in the list view.` : '.'} Pins show the approximate area only.
+            {unmapped > 0 ? `. ${unmapped} without a map location are in the list view.` : '.'} Pins show the approximate area only
+            {meta.cityLevel ? `, and ${meta.cityLevel} are placed near the city centre until their area is located.` : '.'}
           </span>
         ) : null}
         {hasArea && (
