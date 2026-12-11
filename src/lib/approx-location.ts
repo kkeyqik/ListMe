@@ -69,7 +69,8 @@ const nominatimState = globalThis as unknown as { __nominatimNext?: number };
 
 async function nominatimLocate(locality: string, city: string): Promise<{ lat: number; lng: number } | null> {
   const parts = locality.split(',').map((p) => p.trim()).filter((p) => p.length >= 3);
-  const queries = Array.from(new Set([`${locality}, ${city}`, parts.length > 1 ? `${parts[0]}, ${city}` : ''])).filter(Boolean).slice(0, 2);
+  // Full text first, then each part on its own ("Saarthi Homes, Uttam Nagar" -> "Uttam Nagar").
+  const queries = Array.from(new Set([`${locality}, ${city}`, ...parts.map((p) => `${p}, ${city}`)])).slice(0, 3);
   for (const q of queries) {
     const wait = (nominatimState.__nominatimNext ?? 0) - Date.now();
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
