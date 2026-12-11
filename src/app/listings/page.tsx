@@ -326,7 +326,7 @@ function ListingsSearchContent() {
           {heading}
         </h1>
         <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.937rem', marginTop: '0.25rem' }}>
-          Browse verified owner property listings with zero brokerage fee.
+          Browse properties listed directly by owners, with zero brokerage.
         </p>
       </div>
 
@@ -702,7 +702,14 @@ export default function ListingsSearch() {
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       <Header />
       <main style={{ flex: 1 }}>
-        <Suspense fallback={<div className="container" style={{ paddingTop: '8rem', textAlign: 'center' }}>Loading Search Portal...</div>}>
+        <Suspense
+          fallback={
+            <div className={`${styles.container} container`}>
+              <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '2rem', fontWeight: 800 }}>Properties for Sale and Rent</h1>
+              <p style={{ color: 'var(--color-text-secondary)', marginTop: '0.5rem' }}>Loading properties…</p>
+            </div>
+          }
+        >
           <ListingsSearchContent />
         </Suspense>
       </main>
