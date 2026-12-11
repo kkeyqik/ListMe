@@ -1003,7 +1003,7 @@ export default function Home() {
                 </h1>
                 
                 <p className={`${styles.subtitle} hero-left-animate`}>
-                  Search properties in your location and connect directly with verified owners. No fees, no hidden charges.
+                  Search properties in your location and connect directly with owners. No fees, no hidden charges.
                 </p>
 
                 {/* Two Horizontal Benefit Pills */}
@@ -1037,7 +1037,7 @@ export default function Home() {
                   <div className={styles.badgeGreenIcon}>
                     <CheckCircle size={14} />
                   </div>
-                  <span>Verified Listings</span>
+                  <span>Reviewed Listings</span>
                 </div>
                 
                 <div className={`${styles.floatingBadge} ${styles.badgeContact} glass-pill-animate`}>
@@ -1813,7 +1813,7 @@ export default function Home() {
                 <div className={styles.checkIcon}>✓</div>
                 <div>
                   <h4 className={styles.checkTitle}>Verified & Trusted</h4>
-                  <p className={styles.checkDesc}>Build trust with verified listings and real connections.</p>
+                  <p className={styles.checkDesc}>Every listing is reviewed before it goes live.</p>
                 </div>
               </div>
             </div>

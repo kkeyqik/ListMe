@@ -81,7 +81,7 @@ export async function generateMetadata({ params }: PropertyPageProps): Promise<M
     : `₹${formatVal.toLocaleString('en-IN')}`;
 
   const title = `${listing.title} — ${priceStr}${listing.listingFor === 'RENT' ? '/month' : ''} | ListMe`;
-  const description = listing.description || `Verified owner property listed directly on ListMe in ${listing.locality}, ${listing.city}. Zero brokerage fees!`;
+  const description = listing.description || `Property listed directly by the owner on ListMe in ${listing.locality}, ${listing.city}. Zero brokerage.`;
   // Prefer the primary image, else fall back to the first one
   const ogImage = listing.images.find((img) => img.isPrimary) || listing.images[0];
   const imageUrl = ogImage?.imageUrl ? absoluteUrl(ogImage.imageUrl) : '';

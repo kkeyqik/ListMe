@@ -224,7 +224,7 @@ const PERSONA_CONFIG: Record<
         id: 'tt-3',
         badge: 'Essential',
         title: 'Direct Landlord Connect Eliminates Broker Fees',
-        description: 'Use ListMe to find verified owners directly and save 1 to 2 months rent commonly demanded as broker fees.',
+        description: 'Use ListMe to find owners directly and save 1 to 2 months rent commonly demanded as broker fees.',
         icon: 'Shield',
       },
     ],

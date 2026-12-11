@@ -799,7 +799,7 @@ export default function PostPropertyPage() {
 
       return {
         categoryName: fallback.categoryName,
-        categoryCount: fallback.categoryCount,
+        categoryCount: fallback.categoryName,
         categoryCode: fallback.categoryCode,
         title,
         postedAgo: formatRelativeTime(matchedListing.createdAt),
@@ -808,11 +808,12 @@ export default function PostPropertyPage() {
       };
     }
 
-    // Fallback to rich authentic city data with full headline (Title, Price, Locality)
-    const fallbackTitle = `${fallback.title} (${fallback.price}) in ${fallback.locality}`;
+    // No live listing in this category yet: link to the search instead of showing a made-up listing.
     return {
       ...fallback,
-      title: fallbackTitle,
+      categoryCount: fallback.categoryName,
+      title: `No ${fallback.categoryName.toLowerCase()} listed in ${recentCity} yet. Browse all ${recentTab === 'buy' ? 'for sale' : 'for rent'}`,
+      postedAgo: '',
       link: `/listings?type=${recentTab === 'buy' ? 'sale' : 'rent'}&city=${encodeURIComponent(recentCity)}&property_type=${fallback.categoryCode}`,
       isReal: false,
     };
@@ -1800,7 +1801,7 @@ export default function PostPropertyPage() {
                     </div>
                     <div className={styles.mobileListingDetails}>
                       <p className={styles.mobileListingTitle}>{row.title}</p>
-                      <span className={styles.mobileListingDate}>{row.postedAgo}</span>
+                      {row.postedAgo && <span className={styles.mobileListingDate}>{row.postedAgo}</span>}
                     </div>
                   </Link>
                 </div>
@@ -1829,7 +1830,7 @@ export default function PostPropertyPage() {
                     </div>
                     <div className={styles.mobileListingDetails}>
                       <p className={styles.mobileListingTitle}>{row.title}</p>
-                      <span className={styles.mobileListingDate}>{row.postedAgo}</span>
+                      {row.postedAgo && <span className={styles.mobileListingDate}>{row.postedAgo}</span>}
                     </div>
                   </Link>
                 </div>
@@ -1858,7 +1859,7 @@ export default function PostPropertyPage() {
                     </div>
                     <div className={styles.mobileListingDetails}>
                       <p className={styles.mobileListingTitle}>{row.title}</p>
-                      <span className={styles.mobileListingDate}>{row.postedAgo}</span>
+                      {row.postedAgo && <span className={styles.mobileListingDate}>{row.postedAgo}</span>}
                     </div>
                   </Link>
                 </div>
@@ -1887,7 +1888,7 @@ export default function PostPropertyPage() {
                     </div>
                     <div className={styles.mobileListingDetails}>
                       <p className={styles.mobileListingTitle}>{row.title}</p>
-                      <span className={styles.mobileListingDate}>{row.postedAgo}</span>
+                      {row.postedAgo && <span className={styles.mobileListingDate}>{row.postedAgo}</span>}
                     </div>
                   </Link>
                 </div>
@@ -1923,7 +1924,7 @@ export default function PostPropertyPage() {
                 </div>
                 <h3 className={styles.stepTitle}>2. Upload Photos</h3>
                 <p className={styles.stepDesc}>
-                  Add clear photos of rooms, kitchen, and balcony. Verified listings with high-quality media get 3x higher views.
+                  Add clear photos of rooms, kitchen, and balcony. Listings with clear, well-lit photos get more enquiries.
                 </p>
               </div>
 
