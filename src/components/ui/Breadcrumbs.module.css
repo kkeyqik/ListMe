@@ -55,3 +55,9 @@
   color: var(--color-text);
   font-weight: 500;
 }
+
+@media (max-width: 1023px) {
+  .link {
+    min-height: 44px;
+  }
+}

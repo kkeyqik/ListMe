@@ -309,7 +309,7 @@ export default function BlogPage() {
           <div className={styles.newsletterBox}>
             <h3>Get Monthly Real Estate Insights in Your Inbox</h3>
             <p>
-              Join 45,000+ property owners and serious buyers who rely on our monthly research briefings. Zero spam, unsubscribe anytime.
+              Get our monthly property guides and market notes by email. Zero spam, unsubscribe anytime.
             </p>
 
             <form onSubmit={handleBlogSubscribe} className={styles.blogSubscribeForm}>
