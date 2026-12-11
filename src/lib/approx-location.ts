@@ -62,6 +62,41 @@ export async function approxListingArea(listing: {
   return null;
 }
 
+// Backup geocoder for the background backfill only (never on a user's request):
+// OpenStreetMap Nominatim, kept under its fair-use limit of 1 request a second.
+const NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search';
+const nominatimState = globalThis as unknown as { __nominatimNext?: number };
+
+async function nominatimLocate(locality: string, city: string): Promise<{ lat: number; lng: number } | null> {
+  const parts = locality.split(',').map((p) => p.trim()).filter((p) => p.length >= 3);
+  const queries = Array.from(new Set([`${locality}, ${city}`, parts.length > 1 ? `${parts[0]}, ${city}` : ''])).filter(Boolean).slice(0, 2);
+  for (const q of queries) {
+    const wait = (nominatimState.__nominatimNext ?? 0) - Date.now();
+    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    nominatimState.__nominatimNext = Date.now() + 1100;
+    try {
+      const params = new URLSearchParams({ q, format: 'jsonv2', limit: '1', countrycodes: 'in' });
+      const res = await fetch(`${NOMINATIM_URL}?${params.toString()}`, {
+        headers: { 'User-Agent': 'ListMe/1.0 (+https://listme-sable.vercel.app)', Accept: 'application/json' },
+        signal: AbortSignal.timeout(5000),
+        cache: 'no-store',
+      });
+      if (!res.ok) {
+        console.error('[approx-location] Nominatim HTTP', res.status);
+        return null;
+      }
+      const hits = (await res.json()) as { lat?: string; lon?: string }[];
+      const lat = Number(hits[0]?.lat);
+      const lng = Number(hits[0]?.lon);
+      if (isValidIndiaPoint(lat, lng)) return approxPoint(lat, lng);
+    } catch (err) {
+      console.error('[approx-location] Nominatim failed:', err instanceof Error ? err.message : err);
+      return null;
+    }
+  }
+  return null;
+}
+
 /**
  * Listings saved without a map pin (typed locality, older listings) never show
  * on the search map. Give them the rounded centre of their locality so they do.
@@ -79,7 +114,7 @@ export async function fillMissingListingCoords(ids: string[]): Promise<number> {
     const key = `${row.locality.trim().toLowerCase()}|${row.city.trim().toLowerCase()}`;
     if (!cache.has(key)) {
       const area = await approxListingArea({ latitude: null, longitude: null, locality: row.locality, city: row.city });
-      cache.set(key, area ? { lat: area.lat, lng: area.lng } : null);
+      cache.set(key, area ? { lat: area.lat, lng: area.lng } : await nominatimLocate(row.locality, row.city));
     }
     const point = cache.get(key);
     if (!point) continue;
