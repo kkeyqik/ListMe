@@ -24,9 +24,9 @@
   border-radius: var(--radius-lg);
   padding: 1.5rem;
   position: sticky;
-  top: 7rem;
+  top: 7.5rem;
   height: fit-content;
-  max-height: calc(100vh - 9rem);
+  max-height: calc(100vh - 9.5rem);
   overflow-y: auto;
 }
 
@@ -262,7 +262,8 @@
 }
 
 .cardFooter {
-  padding: 0.75rem 1.25rem;
+  padding: 0.75rem 1rem;
+  gap: 0.5rem;
   border-top: 1px solid var(--color-border);
   display: flex;
   justify-content: space-between;
@@ -342,7 +343,20 @@
   font-size: 0.812rem;
   font-weight: 600;
   color: var(--color-primary);
-  padding: 0 0.5rem;
+  padding: 0 0 0 0.5rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sourceTag {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-secondary-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .priceUnit {

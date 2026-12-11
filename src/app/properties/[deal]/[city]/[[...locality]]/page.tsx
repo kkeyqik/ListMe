@@ -6,6 +6,7 @@ import { MapPin, Bed, Square, Building } from 'lucide-react';
 import { Header, Footer } from '@/components/layout';
 import { Breadcrumbs } from '@/components/ui';
 import { serializeJsonLd } from '@/lib/json-ld';
+import { formatPlace } from '@/lib/format-place';
 import { absoluteUrl } from '@/lib/site-url';
 import { DEFAULT_OG_IMAGE } from '@/lib/page-metadata';
 import { cityPagePath, formatInr, isDeal, resolveLocation, seoListings, type Deal } from '@/lib/seo-pages';
@@ -28,7 +29,7 @@ async function load(params: Props['params']) {
 }
 
 function titleFor(deal: Deal, city: string, locality: string | null) {
-  const place = locality ? `${locality}, ${city}` : city;
+  const place = formatPlace(locality, city);
   return deal === 'rent' ? `Property for Rent in ${place}` : `Property for Sale in ${place}`;
 }
 
@@ -37,9 +38,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!d) return { title: 'Page not found | ListMe', robots: { index: false, follow: false } };
   const heading = titleFor(d.deal, d.city, d.locality);
   const count = d.total;
-  const title = `${heading}${count ? ` (${count} listings)` : ''} | No Brokerage | ListMe`;
+  const title = `${heading}${count ? ` (${count} ${count === 1 ? 'listing' : 'listings'})` : ''} | No Brokerage | ListMe`;
   const description = count
-    ? `${count} ${d.deal === 'rent' ? 'rental' : ''} properties in ${d.locality ? `${d.locality}, ` : ''}${d.city} listed directly by owners on ListMe.${d.minPrice ? ` Prices from ${formatInr(d.minPrice, d.deal === 'rent')}.` : ''} Zero brokerage.`
+    ? `${count} ${d.deal === 'rent' ? 'rental ' : ''}${count === 1 ? 'property' : 'properties'} in ${formatPlace(d.locality, d.city)} listed directly by owners on ListMe.${d.minPrice ? ` Prices from ${formatInr(d.minPrice, d.deal === 'rent')}.` : ''} Zero brokerage.`
     : `Find flats, houses and plots ${d.deal === 'rent' ? 'for rent' : 'for sale'} in ${d.city} directly from owners on ListMe. Zero brokerage.`;
   const path = cityPagePath(d.deal, d.city, d.locality ?? undefined);
   return {
@@ -177,7 +178,7 @@ export default async function SeoLocationPage({ params }: Props) {
         )}
 
         <section className={styles.about} aria-labelledby="about-title">
-          <h2 id="about-title">{rent ? 'Renting' : 'Buying'} in {d.locality ? `${d.locality}, ` : ''}{d.city} on ListMe</h2>
+          <h2 id="about-title">{rent ? 'Renting' : 'Buying'} in {formatPlace(d.locality, d.city)} on ListMe</h2>
           <p>
             Every listing on ListMe is posted by the owner (or a RERA-registered agent or builder, clearly marked) and
             checked by our team before it goes live. You contact the owner directly, so there is no brokerage to pay.

@@ -29,6 +29,7 @@ import {
   Phone, 
   ChevronDown 
 } from 'lucide-react';
+import { formatPlace } from '@/lib/format-place';
 import styles from './postproperty.module.css';
 
 // Mock Data
@@ -1681,10 +1682,10 @@ export default function PostPropertyPage() {
             <div className={styles.mobileTrustCard}>
               <span className={styles.mobileTrustTag}>WHY TRUST US</span>
               <h2 className={styles.mobileTrustTitle}>
-                Get maximum visibility with 7 million unique visitors monthly
+                Why owners list on ListMe
               </h2>
               <p className={styles.mobileTrustSubtitle}>
-                ListMe gives your property the best reach with best advertisement
+                List for free and talk to buyers and tenants directly
               </p>
 
               <div className={styles.mobileTrustMetrics}>
@@ -1694,8 +1695,8 @@ export default function PostPropertyPage() {
                     <TrustHouseIcon />
                   </div>
                   <div className={styles.mobileTrustMetricContent}>
-                    <span className={styles.mobileTrustMetricNumber}>Over 1 million</span>
-                    <span className={styles.mobileTrustMetricLabel}>Property listings</span>
+                    <span className={styles.mobileTrustMetricNumber}>₹0</span>
+                    <span className={styles.mobileTrustMetricLabel}>Listing fee</span>
                   </div>
                 </div>
 
@@ -1705,8 +1706,8 @@ export default function PostPropertyPage() {
                     <TrustSearchIcon />
                   </div>
                   <div className={styles.mobileTrustMetricContent}>
-                    <span className={styles.mobileTrustMetricNumber}>Over 5.5 million</span>
-                    <span className={styles.mobileTrustMetricLabel}>Monthly searches</span>
+                    <span className={styles.mobileTrustMetricNumber}>0%</span>
+                    <span className={styles.mobileTrustMetricLabel}>Brokerage</span>
                   </div>
                 </div>
 
@@ -1716,8 +1717,8 @@ export default function PostPropertyPage() {
                     <TrustUserIcon />
                   </div>
                   <div className={styles.mobileTrustMetricContent}>
-                    <span className={styles.mobileTrustMetricNumber}>Over 200K</span>
-                    <span className={styles.mobileTrustMetricLabel}>Owners advertising monthly</span>
+                    <span className={styles.mobileTrustMetricNumber}>24 hours</span>
+                    <span className={styles.mobileTrustMetricLabel}>Typical listing review</span>
                   </div>
                 </div>
               </div>
@@ -1935,7 +1936,7 @@ export default function PostPropertyPage() {
                 </div>
                 <h3 className={styles.stepTitle}>3. Sell/Rent</h3>
                 <p className={styles.stepDesc}>
-                  Your listing goes live instantly. Receive genuine OTP-verified leads and close the deal without any brokerage.
+                  Your listing goes live after a quick review, usually within 24 hours. Talk to buyers and tenants directly, with no brokerage.
                 </p>
               </div>
             </div>
@@ -1965,19 +1966,19 @@ export default function PostPropertyPage() {
         <section className={styles.statsBanner}>
           <div className={styles.statsCard}>
             <div className={styles.statItem}>
-              <span className={styles.statNumber}>1M+</span>
-              <span className={styles.statLabel}>Properties Listed</span>
-              <span className={styles.statDesc}>Across all major cities in India</span>
+              <span className={styles.statNumber}>₹0</span>
+              <span className={styles.statLabel}>Listing Fee</span>
+              <span className={styles.statDesc}>Post as many properties as you like</span>
             </div>
             <div className={styles.statItem}>
-              <span className={styles.statNumber}>5.5M+</span>
-              <span className={styles.statLabel}>Monthly Traffic</span>
-              <span className={styles.statDesc}>Active buyers & genuine tenants</span>
+              <span className={styles.statNumber}>0%</span>
+              <span className={styles.statLabel}>Brokerage</span>
+              <span className={styles.statDesc}>Buyers and tenants contact you directly</span>
             </div>
             <div className={styles.statItem}>
-              <span className={styles.statNumber}>200K+</span>
-              <span className={styles.statLabel}>Happy Owners</span>
-              <span className={styles.statDesc}>Saved crores in brokerage commissions</span>
+              <span className={styles.statNumber}>24h</span>
+              <span className={styles.statLabel}>Listing Review</span>
+              <span className={styles.statDesc}>Most listings go live within a day</span>
             </div>
           </div>
         </section>
@@ -1996,7 +1997,7 @@ export default function PostPropertyPage() {
                   const isRent = listing.listingFor === 'RENT';
                   const displayPrice = formatCardPrice(listing.askingPrice, isRent);
                   const primaryImage = listing.images?.[0]?.imageUrl || '/images/luxury_villa_hero.png';
-                  const displayType = isRent ? 'Rent' : 'Sell';
+                  const displayType = isRent ? 'Rent' : 'Sale';
                   const beds = listing.bedrooms || 0;
                   const baths = listing.bathrooms || 0;
                   const areaVal = listing.carpetArea || listing.builtUpArea || listing.superBuiltUpArea;
@@ -2028,11 +2029,13 @@ export default function PostPropertyPage() {
                           </Badge>
                         </div>
 
-                        <div className={styles.verifiedOverlay}>
-                          <Badge variant="success" size="sm" className={styles.verifiedBadge}>
-                            ✓ Direct Owner
-                          </Badge>
-                        </div>
+                        {(!listing.owner?.accountType || listing.owner.accountType === 'OWNER') && (
+                          <div className={styles.verifiedOverlay}>
+                            <Badge variant="success" size="sm" className={styles.verifiedBadge}>
+                              ✓ Direct Owner
+                            </Badge>
+                          </div>
+                        )}
                       </div>
 
                       <div className={styles.propertyInfo}>
@@ -2041,7 +2044,7 @@ export default function PostPropertyPage() {
                         
                         <div className={styles.propLoc}>
                           <MapPin size={14} />
-                          <span>{listing.locality}, {listing.city}</span>
+                          <span>{formatPlace(listing.locality, listing.city)}</span>
                         </div>
 
                         <div className={styles.propSpecs}>
@@ -2180,7 +2183,7 @@ export default function PostPropertyPage() {
                 </div>
                 <h3 className={styles.benefitTitle}>Instant Alerts</h3>
                 <p className={styles.benefitDesc}>
-                  Get instant SMS and Email notifications as soon as an interested buyer or tenant verifies their mobile number.
+                  Get a notification and an email as soon as a buyer or tenant shows interest in your property.
                 </p>
               </div>
 

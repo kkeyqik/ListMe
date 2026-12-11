@@ -639,7 +639,7 @@ function ListingsSearchContent() {
                   </div>
 
                   <div className={styles.cardFooter}>
-                    <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--color-secondary-dark)' }}>
+                    <span className={styles.sourceTag}>
                       {item.owner?.accountType === 'AGENT' ? 'LISTED BY AGENT' : item.owner?.accountType === 'BUILDER' ? 'LISTED BY BUILDER' : 'DIRECT FROM OWNER'}
                     </span>
                     <span className={styles.viewDetails} aria-hidden="true">
